@@ -102,23 +102,26 @@ def regine():
 #
 # Mergem diagonala cu diagonala: punem un nebun pe un patratel liber
 # sau sarim diagonala (dar avem voie sa sarim doar "sarituri" ori).
+# Luam diagonalele de la cele scurte la cele lungi: asa variantele gresite
+# se opresc mai devreme si cautarea e mult mai rapida.
 
 def diagonala(d):
     return list(filter(pe_tabla, map(lambda r: (r, d - r), range(N))))
 
 
-def plaseaza_nebuni(d, plasate, sarituri):
-    if d == 2 * N - 1:
+def plaseaza_nebuni(diagonale, plasate, sarituri):
+    if len(diagonale) == 0:
         return [plasate]
-    libere = filter(lambda p: e_liber(p, plasate, ataca_nebun), diagonala(d))
-    cu_nebun = uneste(map(lambda p: plaseaza_nebuni(d + 1, plasate + [p], sarituri),
+    libere = filter(lambda p: e_liber(p, plasate, ataca_nebun), diagonala(diagonale[0]))
+    cu_nebun = uneste(map(lambda p: plaseaza_nebuni(diagonale[1:], plasate + [p], sarituri),
                           libere))
-    fara_nebun = plaseaza_nebuni(d + 1, plasate, sarituri - 1) if sarituri > 0 else []
+    fara_nebun = plaseaza_nebuni(diagonale[1:], plasate, sarituri - 1) if sarituri > 0 else []
     return cu_nebun + fara_nebun
 
 
 def nebuni():
-    return plaseaza_nebuni(0, [], 1)   # 15 diagonale, 14 nebuni -> o saritura
+    diagonale = sorted(range(2 * N - 1), key=lambda d: len(diagonala(d)))
+    return plaseaza_nebuni(diagonale, [], 1)   # 15 diagonale, 14 nebuni -> o saritura
 
 
 # ============================================================
