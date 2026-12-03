@@ -10,10 +10,12 @@
 # 1. Constructia listelor finite
 # ============================================================
 
+# Numerele naturale: 0, 1, 2, ..., N  (in matematica din Moldova 0 este natural)
+
 # a. Lista patratelor numerelor naturale pana la N
-#    patrate(4) -> [1, 4, 9, 16]
+#    patrate(4) -> [0, 1, 4, 9, 16]
 def patrate(N):
-    return list(map(lambda x: x * x, range(1, N + 1)))
+    return list(map(lambda x: x * x, range(0, N + 1)))
 
 
 # Factorialul unui numar, scris recursiv:
@@ -25,10 +27,10 @@ def factorial(n):
     return n * factorial(n - 1)
 
 
-# b. Lista factorialelor pana la N
-#    factoriale(4) -> [1, 2, 6, 24]
+# b. Lista factorialelor pana la N: [0!, 1!, 2!, ..., N!]
+#    factoriale(4) -> [1, 1, 2, 6, 24]
 def factoriale(N):
-    return list(map(factorial, range(1, N + 1)))
+    return list(map(factorial, range(0, N + 1)))
 
 
 # ============================================================
@@ -62,6 +64,12 @@ def F3(n):
     if n == 0:
         return 0
     return F2(n) + F3(n - 1)
+
+
+# Sirul (primii n termeni) dat de o functie f: [f(1), f(2), ..., f(n)]
+#    sir(F2, 5) -> [1, 3, 6, 10, 15]
+def sir(f, n):
+    return list(map(f, range(1, n + 1)))
 
 
 # ============================================================
@@ -106,15 +114,16 @@ def FuncList(L1, L2, F):
 
 
 # ============================================================
-# Exemple de rulare (afisate in aceeasi ordine ca in enunt)
+# Exemple de rulare (titlurile sunt luate exact din enunt)
 # ============================================================
 
-print("Paradigma Funcțională - Lucrarea de laborator 1 (ecuații)")
+print("Paradigma Funcțională")
+print("Lucrarea de laborator 1 (ecuații)")
 print()
 
 # ---------- 1 ----------
 N = 5
-print("1. Construcția listelor finite   (N = 5)")
+print("1. Construcția listelor finite   (N = %d)" % N)
 print("   a. Lista pătratelor numerelor naturale până la N.")
 print("      ", patrate(N))
 print("   b. Lista factorialelor până la N.")
@@ -122,38 +131,50 @@ print("      ", factoriale(N))
 print()
 
 # ---------- 2 ----------
-print("2. Funcții de calcul al șirurilor")
+x = 3
+n = 6
+print("2. Funcții de calcul al șirurilor   (n = %d)" % n)
 print()
 print("      F(x, n) = x * n")
 print()
-print("      F(3, 4) =", F1(3, 4))
+print("      x = %d:  F(%d, 1..%d) =" % (x, x, n), sir(lambda k: F1(x, k), n))
 print()
-print("               n")
-print("      F(n) =   Σ   i")
-print("              i=1")
+print("                {n}")
+print("      F(n) =     Σ     i")
+print("              {i=1}")
 print()
-print("      F(5) =", F2(5), "  (1 + 2 + 3 + 4 + 5)")
+print("      F(1..%d) =" % n, sir(F2, n))
 print()
-print("               n      j")
-print("      F(n) =   Σ   (  Σ   i )")
-print("              j=1    i=1")
+print("                {n}      j")
+print("      F(n) =     Σ    (  Σ   i )")
+print("              {j=1}     i=1")
 print()
-print("      F(4) =", F3(4), "  (1 + 3 + 6 + 10)")
+print("      F(1..%d) =" % n, sir(F3, n))
 print()
 
 # ---------- 3 ----------
 L = [4, 1, 4, 2, 1, 3]
-L1 = [1, 2, 3]
-L2 = [10, 20, 30]
-print("3. Funcții pentru lucrul cu șiruri/liste")
+L1 = [1, 2, 3, 4]
+L2 = [10, 20, 30, 40]
+print("3. Funcții pentru lucrul cu șiruri/lista")
 print("   L =", L)
-print("   a. GetN(L, n) — extragerea celui de-al n-lea element.")
+print()
+print("   a. GetN(L, n) — funcția de extragere a celui de-al n-lea element dintr-o listă dată.")
 print("      GetN(L, 3) =", GetN(L, 3))
-print("   b. Set(L) — o singură apariție pentru fiecare atom.")
+print()
+print("   b. Set(L) — funcția care întoarce lista ce conține o singură apariție")
+print("      pentru fiecare atom din lista dată.")
 print("      Set(L) =", Set(L))
-print("   c. OddEven(L) — inversează elementele pare și impare vecine.")
+print()
+print("   c. OddEven(L) — funcția care inversează între ele elementele pare și impare")
+print("      vecine din lista dată.")
 print("      OddEven(L) =", OddEven(L))
-print("   d. FuncList(L1, L2, F) — însumează atomii de pe aceeași poziție conform F.")
-print("      L1 =", L1, " L2 =", L2)
-print("      FuncList(L1, L2, +) =", FuncList(L1, L2, lambda a, b: a + b))
-print("      FuncList(L1, L2, *) =", FuncList(L1, L2, lambda a, b: a * b))
+print()
+print("   d. FuncList(L1, L2, F) — funcția care însumează atomii corespunzători după")
+print("      poziție din listele L1 și L2, conform funcției F.")
+print("      L1 =", L1, "  L2 =", L2)
+print("      FuncList(L1, L2, +)   =", FuncList(L1, L2, lambda a, b: a + b))
+print("      FuncList(L1, L2, *)   =", FuncList(L1, L2, lambda a, b: a * b))
+print("      FuncList(L1, L2, max) =", FuncList(L1, L2, max))
+print("      Liste de lungimi diferite: FuncList([1, 2, 3], [10, 20], +) =",
+      FuncList([1, 2, 3], [10, 20], lambda a, b: a + b))
