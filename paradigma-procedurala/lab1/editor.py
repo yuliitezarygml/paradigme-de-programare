@@ -287,11 +287,12 @@ def creeaza_fereastra():
 
     # Rezultatele analizei (jos, doar pentru citire)
     rezultate = tk.Text(fereastra, height=12, wrap="word",
-                        background="#f4f4f4", state="disabled")
+                        background="#f4f4f4", foreground="black", state="disabled")
     rezultate.pack(side="bottom", fill="x", padx=4, pady=4)
 
     # Zona de editare (sus)
-    editor = tk.Text(fereastra, wrap="word", undo=True, font=("Menlo", 13))
+    editor = tk.Text(fereastra, wrap="word", undo=True, font=("Menlo", 13),
+                     background="white", foreground="black", insertbackground="black")
     editor.pack(side="top", fill="both", expand=True, padx=4)
 
     actualizeaza_titlul()
