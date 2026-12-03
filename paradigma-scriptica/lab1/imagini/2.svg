@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0f9b8e"/><stop offset="1" stop-color="#43cea2"/></linearGradient></defs>
+  <rect width="600" height="300" fill="url(#g)"/>
+  <circle cx="480" cy="80" r="35" fill="#fff" opacity="0.8"/>
+  <path d="M0 220 Q150 190 300 220 T600 220 L600 300 L0 300 Z" fill="#000" opacity="0.35"/>
+  <text x="30" y="60" font-family="Arial" font-size="40" font-weight="bold" fill="#fff">2. Mare</text>
+</svg>

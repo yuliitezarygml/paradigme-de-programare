@@ -15,7 +15,7 @@
         <!-- 1. Ghiceste numarul -->
         <div class="card">
             <h2>1. Ghicește numărul (1 – 100)</h2>
-            <input type="number" id="ghiceste-numar" min="1" max="100" placeholder="1 – 100">
+            <input type="number" id="ghiceste-numar" min="1" max="100" placeholder="1 – 100" style="width: 90px">
             <button id="btn-ghiceste">Verifică</button>
             <button id="btn-joc-nou" class="gri">Joc nou</button>
             <div class="rezultat" id="rez-ghiceste"></div>
@@ -72,6 +72,7 @@
         <div class="card">
             <h2>10. Tabel din fișierul JSON</h2>
             <button id="btn-json">Încarcă date.json</button>
+            <p>sau alege un fișier JSON: <input type="file" id="fisier-json" accept=".json"></p>
             <div id="mesaj-json"></div>
             <div id="tabel-json"></div>
         </div>

@@ -1,0 +1,7 @@
+[
+  { "Nume": "Ion Popescu",     "Grupa": "IT-231", "Media": 9.25 },
+  { "Nume": "Maria Rusu",      "Grupa": "IT-231", "Media": 8.70 },
+  { "Nume": "Andrei Ciobanu",  "Grupa": "IT-232", "Media": 7.90 },
+  { "Nume": "Elena Munteanu",  "Grupa": "IT-232", "Media": 9.80 },
+  { "Nume": "Victor Lungu",    "Grupa": "IT-233", "Media": 8.15 }
+]

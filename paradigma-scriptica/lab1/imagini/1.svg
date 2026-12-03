@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1e3c72"/><stop offset="1" stop-color="#2a5298"/></linearGradient></defs>
+  <rect width="600" height="300" fill="url(#g)"/>
+  <circle cx="480" cy="80" r="35" fill="#fff" opacity="0.8"/>
+  <path d="M0 300 L150 120 L260 230 L380 90 L600 300 Z" fill="#000" opacity="0.35"/>
+  <text x="30" y="60" font-family="Arial" font-size="40" font-weight="bold" fill="#fff">1. Munți</text>
+</svg>

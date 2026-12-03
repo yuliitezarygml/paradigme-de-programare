@@ -36,10 +36,12 @@ function factorial(n) {
 }
 
 document.getElementById("btn-factorial").addEventListener("click", function () {
-    const n = Number(prompt("Numărul (întreg, de la 0 la 170):"));
+    const text = prompt("Numărul (întreg, de la 0 la 170):");
+    if (text === null) return;           // utilizatorul a apasat "Cancel"
+    const n = Number(text);
     const rezultat = document.getElementById("rez-factorial");
 
-    if (!Number.isInteger(n) || n < 0 || n > 170) {
+    if (text.trim() === "" || !Number.isInteger(n) || n < 0 || n > 170) {
         rezultat.textContent = "Introdu un număr întreg de la 0 la 170.";
         return;
     }
@@ -172,13 +174,19 @@ let primulNumar = null;
 let operatie = null;
 let numarNou = true;      // true = urmatoarea cifra incepe un numar nou
 
+// Rotunjim, ca 0.1 + 0.2 sa dea 0.3, nu 0.30000000000000004
+function rotunjeste(x) {
+    return parseFloat(x.toFixed(10));
+}
+
 function calculeaza(a, b, op) {
-    if (op === "+") return a + b;
-    if (op === "-") return a - b;
-    if (op === "×") return a * b;
+    if (isNaN(a) || isNaN(b)) return "Eroare";
+    if (op === "+") return rotunjeste(a + b);
+    if (op === "-") return rotunjeste(a - b);
+    if (op === "×") return rotunjeste(a * b);
     if (op === "÷") {
         if (b === 0) return "Eroare";            // nu se imparte la 0
-        return a / b;
+        return rotunjeste(a / b);
     }
 }
 
