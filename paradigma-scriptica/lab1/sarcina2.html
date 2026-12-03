@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Sarcina 2 — JavaScript</title>
+    <link rel="stylesheet" href="css/stil.css">
+    <script src="js/sarcina2.js" defer></script>
+</head>
+<body>
+    <h1>Sarcina 2</h1>
+    <p class="subtitlu"><a href="index.html">← Înapoi</a> · <a href="sarcina1.html">← Sarcina 1</a></p>
+
+    <div class="grila">
+
+        <!-- 1. Ghiceste numarul -->
+        <div class="card">
+            <h2>1. Ghicește numărul (1 – 100)</h2>
+            <input type="number" id="ghiceste-numar" min="1" max="100" placeholder="1 – 100">
+            <button id="btn-ghiceste">Verifică</button>
+            <button id="btn-joc-nou" class="gri">Joc nou</button>
+            <div class="rezultat" id="rez-ghiceste"></div>
+        </div>
+
+        <!-- 2. Contor de click-uri -->
+        <div class="card">
+            <h2>2. Contor de click-uri</h2>
+            <div class="numar-mare" id="contor">0</div>
+            <button id="btn-click">Apasă-mă</button>
+        </div>
+
+        <!-- 3 + 4. Notite cu buton de stergere -->
+        <div class="card">
+            <h2>3–4. Notițe (cu ștergere)</h2>
+            <input type="text" id="text-nota" placeholder="Scrie o notiță...">
+            <button id="btn-adauga-nota">Adaugă</button>
+            <ul id="lista-notite" class="lista-cu-butoane"></ul>
+        </div>
+
+        <!-- 5. Timer -->
+        <div class="card">
+            <h2>5. Timer (pornire / pauză / resetare)</h2>
+            <div class="numar-mare" id="timer">00:00.0</div>
+            <button id="btn-timer-start">Pornire</button>
+            <button id="btn-timer-pauza" class="gri">Pauză</button>
+            <button id="btn-timer-reset" class="rosu">Resetare</button>
+        </div>
+
+        <!-- 6 + 7. Dark mode salvat in localStorage -->
+        <div class="card">
+            <h2>6–7. Mod întunecat (salvat în localStorage)</h2>
+            <button id="btn-tema">🌙 Mod întunecat</button>
+            <p>Reîncarcă pagina (F5 / ⌘R): tema aleasă rămâne.</p>
+        </div>
+
+        <!-- 8. To-do list -->
+        <div class="card">
+            <h2>8. Listă de sarcini (to-do, localStorage)</h2>
+            <input type="text" id="text-sarcina" placeholder="Sarcină nouă...">
+            <button id="btn-adauga-sarcina">Adaugă</button>
+            <ul id="lista-sarcini" class="lista-cu-butoane"></ul>
+        </div>
+
+        <!-- 9. Vremea cu fetch() -->
+        <div class="card">
+            <h2>9. Vremea (fetch de la API Open-Meteo)</h2>
+            <input type="text" id="oras" value="Bălți">
+            <button id="btn-vremea">Află vremea</button>
+            <div class="rezultat" id="rez-vremea"></div>
+        </div>
+
+        <!-- 10. Tabel din fisier JSON -->
+        <div class="card">
+            <h2>10. Tabel din fișierul JSON</h2>
+            <button id="btn-json">Încarcă date.json</button>
+            <div id="mesaj-json"></div>
+            <div id="tabel-json"></div>
+        </div>
+
+    </div>
+</body>
+</html>

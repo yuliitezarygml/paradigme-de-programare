@@ -1,0 +1,150 @@
+/* Stiluri comune pentru toate paginile laboratorului */
+
+/* Culorile temei luminoase (light) */
+body {
+    --fundal: #eef1f5;
+    --card: #ffffff;
+    --text: #1d2330;
+    --text-slab: #5f6878;
+    --accent: #2f6fde;
+    --chenar: #d8dde6;
+
+    margin: 0;
+    padding: 24px;
+    font-family: -apple-system, "Segoe UI", Arial, sans-serif;
+    background: var(--fundal);
+    color: var(--text);
+    transition: background 0.3s, color 0.3s;
+}
+
+/* Culorile temei intunecate (dark) - se aplica cand body are clasa "dark" */
+body.dark {
+    --fundal: #14171d;
+    --card: #1f242d;
+    --text: #e8ebf0;
+    --text-slab: #9aa3b2;
+    --accent: #6ea0ff;
+    --chenar: #343b47;
+}
+
+h1 { margin: 0 0 4px; }
+.subtitlu { color: var(--text-slab); margin: 0 0 20px; }
+
+a { color: var(--accent); }
+
+/* Grila cu carduri: cate un card pentru fiecare punct */
+.grila {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--chenar);
+    border-radius: 10px;
+    padding: 16px;
+}
+
+.card h2 {
+    font-size: 16px;
+    margin: 0 0 10px;
+}
+
+.rezultat {
+    margin-top: 10px;
+    font-weight: bold;
+    min-height: 1.2em;
+}
+
+button {
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 12px;
+    margin: 2px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover { opacity: 0.85; }
+
+button.gri { background: #7b8494; }
+button.rosu { background: #d9534f; }
+
+input[type="text"], input[type="number"] {
+    padding: 7px;
+    border: 1px solid var(--chenar);
+    border-radius: 6px;
+    font-size: 14px;
+    background: var(--card);
+    color: var(--text);
+}
+
+ul { padding-left: 20px; }
+li { margin: 4px 0; }
+
+.numar-mare {
+    font-size: 40px;
+    font-weight: bold;
+    text-align: center;
+    margin: 8px 0;
+}
+
+/* 1.8 - elementul pe care trecem cu mouse-ul */
+#hover-text {
+    font-size: 20px;
+    padding: 12px;
+    border: 2px dashed var(--chenar);
+    text-align: center;
+    color: var(--text);
+}
+
+/* 1.9 - slider */
+#slider-imagine {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 8px;
+    display: block;
+}
+
+/* 1.10 - calculator */
+#ecran {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 24px;
+    text-align: right;
+    padding: 8px;
+    margin-bottom: 6px;
+    border: 1px solid var(--chenar);
+    border-radius: 6px;
+    background: #10141a;
+    color: #7CFC9A;
+    font-family: Menlo, monospace;
+}
+
+.taste {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+}
+
+.taste button { margin: 0; padding: 10px; font-size: 18px; }
+
+/* 2.3 / 2.4 / 2.8 - liste cu butoane */
+.lista-cu-butoane li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lista-cu-butoane li span { flex: 1; }
+
+.bifat { text-decoration: line-through; color: var(--text-slab); }
+
+/* 2.10 - tabel */
+table { border-collapse: collapse; width: 100%; margin-top: 10px; }
+th, td { border: 1px solid var(--chenar); padding: 6px; text-align: left; }
+th { background: var(--fundal); }

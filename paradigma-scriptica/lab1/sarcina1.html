@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Sarcina 1 — JavaScript</title>
+    <link rel="stylesheet" href="css/stil.css">
+    <!-- defer = scriptul porneste dupa ce s-a incarcat toata pagina -->
+    <script src="js/sarcina1.js" defer></script>
+</head>
+<body>
+    <h1>Sarcina 1</h1>
+    <p class="subtitlu"><a href="index.html">← Înapoi</a> · <a href="sarcina2.html">Sarcina 2 →</a></p>
+
+    <div class="grila">
+
+        <!-- 1. Suma a doua numere -->
+        <div class="card">
+            <h2>1. Suma a două numere (prompt)</h2>
+            <button id="btn-suma">Introdu numerele</button>
+            <div class="rezultat" id="rez-suma"></div>
+        </div>
+
+        <!-- 2. Factorial -->
+        <div class="card">
+            <h2>2. Factorialul unui număr</h2>
+            <button id="btn-factorial">Introdu numărul</button>
+            <div class="rezultat" id="rez-factorial"></div>
+        </div>
+
+        <!-- 3. Vocale -->
+        <div class="card">
+            <h2>3. Câte vocale are textul</h2>
+            <button id="btn-vocale">Introdu textul</button>
+            <div class="rezultat" id="rez-vocale"></div>
+        </div>
+
+        <!-- 4. Culoare aleatoare -->
+        <div class="card">
+            <h2>4. Culoare aleatoare de fundal</h2>
+            <button id="btn-culoare">Schimbă culoarea</button>
+            <div class="rezultat" id="rez-culoare"></div>
+        </div>
+
+        <!-- 5. Cronometru automat -->
+        <div class="card">
+            <h2>5. Cronometru automat</h2>
+            <p>Secunde de la deschiderea paginii:</p>
+            <div class="numar-mare" id="cronometru">0</div>
+        </div>
+
+        <!-- 6. Lista <ul> -->
+        <div class="card">
+            <h2>6. Adaugă element în listă</h2>
+            <input type="text" id="text-element" placeholder="Scrie ceva...">
+            <button id="btn-adauga-element">Adaugă</button>
+            <ul id="lista">
+                <li>Primul element</li>
+            </ul>
+        </div>
+
+        <!-- 7. Ascunde / afiseaza -->
+        <div class="card">
+            <h2>7. Ascunde / afișează paragraful</h2>
+            <button id="btn-ascunde">Ascunde</button>
+            <p id="paragraf">Acesta este paragraful care se ascunde și apare
+               la apăsarea butonului.</p>
+        </div>
+
+        <!-- 8. Hover -->
+        <div class="card">
+            <h2>8. Trecerea mouse-ului</h2>
+            <div id="hover-text">Treci cu mouse-ul peste mine</div>
+        </div>
+
+        <!-- 9. Slider -->
+        <div class="card">
+            <h2>9. Slider de imagini (la 3 secunde)</h2>
+            <img id="slider-imagine" src="imagini/1.svg" alt="Imagine din slider">
+            <p id="slider-numar" style="text-align:center">1 / 4</p>
+        </div>
+
+        <!-- 10. Calculator -->
+        <div class="card">
+            <h2>10. Calculator</h2>
+            <input type="text" id="ecran" value="0" readonly>
+            <div class="taste">
+                <button class="gri">7</button><button class="gri">8</button><button class="gri">9</button><button>÷</button>
+                <button class="gri">4</button><button class="gri">5</button><button class="gri">6</button><button>×</button>
+                <button class="gri">1</button><button class="gri">2</button><button class="gri">3</button><button>-</button>
+                <button class="gri">0</button><button class="gri">.</button><button>=</button><button>+</button>
+                <button class="rosu" style="grid-column: span 4">C (șterge)</button>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
