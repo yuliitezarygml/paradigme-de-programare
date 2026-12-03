@@ -1,0 +1,4 @@
+Paradigma procedurală împarte programul în proceduri. Fiecare procedură face un singur lucru.
+Programul principal apelează procedurile una după alta!
+Paradigma procedurală este simplă. Este ușor de învățat?
+O procedură primește date, le prelucrează și întoarce un rezultat.
