@@ -6,9 +6,14 @@
 
 proces="$1"                       # $1 = primul argument dat scriptului
 
+if [ "$proces" = "" ]; then       # nu s-a dat numele procesului
+    echo "Utilizare: bash 09_monitorizeaza_proces.sh nume_proces"
+    exit 1                        # exit = opreste scriptul
+fi
+
 while true; do                    # repeta la nesfarsit (oprire: Ctrl+C)
-    pid=$(pgrep -x "$proces")     # pgrep -x = numarul procesului cu acest nume (gol daca nu ruleaza)
-    if [ -n "$pid" ]; then        # -n = textul NU este gol
+    pid=$(pgrep -x "$proces")     # pgrep -x = numarul procesului cu acest nume
+    if [ "$pid" != "" ]; then     # pid nu este gol = procesul ruleaza
         echo "Proces activ"
     else
         echo "Procesul '$proces' NU rulează"
