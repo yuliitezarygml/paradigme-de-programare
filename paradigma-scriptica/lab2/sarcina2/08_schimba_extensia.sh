@@ -1,30 +1,21 @@
 #!/bin/bash
 # 8. Primeste un nume de fisier si ii schimba extensia in .bak
-# Utilizare:  ./08_schimba_extensia.sh fisier
+# Utilizare:  bash 08_schimba_extensia.sh fisier
 #   ex: raport.txt -> raport.bak,   notite -> notite.bak
 
-fisier="$1"
+fisier="$1"                       # $1 = primul argument dat scriptului
 
-if [ -z "$fisier" ]; then
-    echo "Utilizare: $0 fisier"
-    exit 1
-fi
-if [ ! -f "$fisier" ]; then
-    echo "Fișierul '$fisier' nu există."
-    exit 1
-fi
+if [ -f "$fisier" ]; then         # -f = exista si este fisier
+    director=$(dirname "$fisier")          # directorul in care se afla fisierul
+    nume=$(basename "$fisier")             # numele fisierului, fara director
+    nou="$director/${nume%.*}.bak"         # ${nume%.*} = numele fara extensie
 
-nume=$(basename "$fisier")
-if [[ "$nume" == *.* ]]; then
-    nou="${fisier%.*}.bak"        # ${fisier%.*} = numele fara ultima extensie
+    if [ -e "$nou" ]; then                 # -e = exista deja ceva cu acest nume
+        echo "Există deja '$nou'. Nu îl suprascriu."
+    else
+        mv "$fisier" "$nou"                # mv = redenumeste
+        echo "Am redenumit '$fisier' în '$nou'."
+    fi
 else
-    nou="$fisier.bak"             # fisierul nu avea extensie
+    echo "Fișierul '$fisier' nu există."
 fi
-
-if [ -e "$nou" ]; then
-    echo "Există deja '$nou'. Nu îl suprascriu."
-    exit 1
-fi
-
-mv "$fisier" "$nou"
-echo "Am redenumit '$fisier' în '$nou'."

@@ -1,27 +1,16 @@
 #!/bin/bash
 # 4. Afiseaza toate fisierele .txt dintr-un director dat ca argument.
-# Utilizare:  ./04_fisiere_txt.sh director
+# Utilizare:  bash 04_fisiere_txt.sh director
 
-director="$1"
+director="$1"                     # $1 = primul argument dat scriptului
 
-if [ -z "$director" ]; then
-    echo "Utilizare: $0 director"
-    exit 1
-fi
-if [ ! -d "$director" ]; then
+if [ -d "$director" ]; then       # -d = exista si este director
+    echo "Fișierele .txt din '$director':"
+    for fisier in "$director"/*.txt; do    # *.txt = tot ce se termina cu .txt
+        if [ -f "$fisier" ]; then          # -f = este fisier
+            echo "$fisier"
+        fi
+    done
+else
     echo "Directorul '$director' nu există."
-    exit 1
-fi
-
-echo "Fișierele .txt din '$director':"
-numar=0
-for fisier in "$director"/*.txt; do
-    if [ -f "$fisier" ]; then
-        echo "  $(basename "$fisier")"
-        numar=$((numar + 1))
-    fi
-done
-
-if [ $numar -eq 0 ]; then         # -eq = egal (pentru numere)
-    echo "  (niciun fișier .txt)"
 fi

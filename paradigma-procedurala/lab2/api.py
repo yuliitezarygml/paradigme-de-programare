@@ -15,15 +15,19 @@
 #   def nume(a, b):       definim o procedura cu parametrii a si b
 #   return valoare        procedura intoarce rezultatul si se opreste
 #   if conditie:          "daca"
+#   True, False           adevarat, fals
 #   for x in lista:       repeta randurile de dedesubt pentru fiecare element
 #   range(n)              numerele 0, 1, ..., n - 1
 #   [1, 2, 3]             lista;  lista[0] este primul element
 #   lista.append(x)       adauga x la sfarsitul listei
+#   len(x)                cate elemente are x
 #   {"a": 1, "b": 2}      dictionar: perechi nume -> valoare
 #   d["a"]                valoarea cu numele "a" din dictionarul d
 #   "a" in d              adevarat daca dictionarul d are numele "a"
+#   d.clear()             goleste dictionarul d
 #   "ab" + "cd"           lipim doua texte -> "abcd"
 #   str(5)                transforma numarul in text: "5"
+#   t.replace("T", " ")   inlocuieste in textul t litera T cu un spatiu
 #   "\n"                  trecere la rand nou intr-un text
 #   None                  "nimic" (nu exista rezultat)
 #   try: ... except ...:  incercam ceva; daca apare o eroare, facem altceva

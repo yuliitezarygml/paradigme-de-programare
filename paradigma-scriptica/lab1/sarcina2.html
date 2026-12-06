@@ -4,20 +4,21 @@
     <meta charset="UTF-8">
     <title>Sarcina 2 — JavaScript</title>
     <link rel="stylesheet" href="css/stil.css">
+    <!-- defer = scriptul porneste dupa ce s-a incarcat toata pagina -->
     <script src="js/sarcina2.js" defer></script>
 </head>
 <body>
     <h1>Sarcina 2</h1>
     <p class="subtitlu"><a href="index.html">← Înapoi</a> · <a href="sarcina1.html">← Sarcina 1</a></p>
 
+    <!-- onclick="functie()" = la click porneste functia cu acest nume din js/sarcina2.js -->
     <div class="grila">
 
         <!-- 1. Ghiceste numarul -->
         <div class="card">
             <h2>1. Ghicește numărul (1 – 100)</h2>
             <input type="number" id="ghiceste-numar" min="1" max="100" placeholder="1 – 100" style="width: 90px">
-            <button id="btn-ghiceste">Verifică</button>
-            <button id="btn-joc-nou" class="gri">Joc nou</button>
+            <button onclick="ghiceste()">Verifică</button>
             <div class="rezultat" id="rez-ghiceste"></div>
         </div>
 
@@ -25,30 +26,30 @@
         <div class="card">
             <h2>2. Contor de click-uri</h2>
             <div class="numar-mare" id="contor">0</div>
-            <button id="btn-click">Apasă-mă</button>
+            <button onclick="numaraClick()">Apasă-mă</button>
         </div>
 
         <!-- 3 + 4. Notite cu buton de stergere -->
         <div class="card">
             <h2>3–4. Notițe (cu ștergere)</h2>
             <input type="text" id="text-nota" placeholder="Scrie o notiță...">
-            <button id="btn-adauga-nota">Adaugă</button>
+            <button onclick="adaugaNota()">Adaugă</button>
             <ul id="lista-notite" class="lista-cu-butoane"></ul>
         </div>
 
         <!-- 5. Timer -->
         <div class="card">
-            <h2>5. Timer (pornire / pauză / resetare)</h2>
-            <div class="numar-mare" id="timer">00:00.0</div>
-            <button id="btn-timer-start">Pornire</button>
-            <button id="btn-timer-pauza" class="gri">Pauză</button>
-            <button id="btn-timer-reset" class="rosu">Resetare</button>
+            <h2>5. Timer în secunde (pornire / pauză / resetare)</h2>
+            <div class="numar-mare" id="timer">0</div>
+            <button onclick="pornesteTimer()">Pornire</button>
+            <button onclick="pauzaTimer()" class="gri">Pauză</button>
+            <button onclick="reseteazaTimer()" class="rosu">Resetare</button>
         </div>
 
         <!-- 6 + 7. Dark mode salvat in localStorage -->
         <div class="card">
             <h2>6–7. Mod întunecat (salvat în localStorage)</h2>
-            <button id="btn-tema">🌙 Mod întunecat</button>
+            <button onclick="schimbaTema()">Schimbă tema (întunecat / luminos)</button>
             <p>Reîncarcă pagina (F5 / ⌘R): tema aleasă rămâne.</p>
         </div>
 
@@ -56,24 +57,21 @@
         <div class="card">
             <h2>8. Listă de sarcini (to-do, localStorage)</h2>
             <input type="text" id="text-sarcina" placeholder="Sarcină nouă...">
-            <button id="btn-adauga-sarcina">Adaugă</button>
+            <button onclick="adaugaSarcina()">Adaugă</button>
             <ul id="lista-sarcini" class="lista-cu-butoane"></ul>
         </div>
 
         <!-- 9. Vremea cu fetch() -->
         <div class="card">
-            <h2>9. Vremea (fetch de la API Open-Meteo)</h2>
-            <input type="text" id="oras" value="Bălți">
-            <button id="btn-vremea">Află vremea</button>
+            <h2>9. Vremea în Bălți (fetch de la API Open-Meteo)</h2>
+            <button onclick="aflaVremea()">Află vremea</button>
             <div class="rezultat" id="rez-vremea"></div>
         </div>
 
-        <!-- 10. Tabel din fisier JSON -->
+        <!-- 10. Tabel din fisier JSON: onchange = porneste cand a fost ales un fisier -->
         <div class="card">
             <h2>10. Tabel din fișierul JSON</h2>
-            <button id="btn-json">Încarcă date.json</button>
-            <p>sau alege un fișier JSON: <input type="file" id="fisier-json" accept=".json"></p>
-            <div id="mesaj-json"></div>
+            <p>Alege fișierul date.json: <input type="file" id="fisier-json" accept=".json" onchange="citesteJSON()"></p>
             <div id="tabel-json"></div>
         </div>
 

@@ -11,33 +11,34 @@
     <h1>Sarcina 1</h1>
     <p class="subtitlu"><a href="index.html">← Înapoi</a> · <a href="sarcina2.html">Sarcina 2 →</a></p>
 
+    <!-- onclick="functie()" = la click porneste functia cu acest nume din js/sarcina1.js -->
     <div class="grila">
 
         <!-- 1. Suma a doua numere -->
         <div class="card">
             <h2>1. Suma a două numere (prompt)</h2>
-            <button id="btn-suma">Introdu numerele</button>
+            <button onclick="calculeazaSuma()">Introdu numerele</button>
             <div class="rezultat" id="rez-suma"></div>
         </div>
 
         <!-- 2. Factorial -->
         <div class="card">
             <h2>2. Factorialul unui număr</h2>
-            <button id="btn-factorial">Introdu numărul</button>
+            <button onclick="calculeazaFactorial()">Introdu numărul</button>
             <div class="rezultat" id="rez-factorial"></div>
         </div>
 
         <!-- 3. Vocale -->
         <div class="card">
             <h2>3. Câte vocale are textul</h2>
-            <button id="btn-vocale">Introdu textul</button>
+            <button onclick="numaraVocale()">Introdu textul</button>
             <div class="rezultat" id="rez-vocale"></div>
         </div>
 
         <!-- 4. Culoare aleatoare -->
         <div class="card">
             <h2>4. Culoare aleatoare de fundal</h2>
-            <button id="btn-culoare">Schimbă culoarea</button>
+            <button onclick="schimbaCuloarea()">Schimbă culoarea</button>
             <div class="rezultat" id="rez-culoare"></div>
         </div>
 
@@ -52,7 +53,7 @@
         <div class="card">
             <h2>6. Adaugă element în listă</h2>
             <input type="text" id="text-element" placeholder="Scrie ceva...">
-            <button id="btn-adauga-element">Adaugă</button>
+            <button onclick="adaugaElement()">Adaugă</button>
             <ul id="lista">
                 <li>Primul element</li>
             </ul>
@@ -61,34 +62,34 @@
         <!-- 7. Ascunde / afiseaza -->
         <div class="card">
             <h2>7. Ascunde / afișează paragraful</h2>
-            <button id="btn-ascunde">Ascunde</button>
+            <button onclick="ascundeSauAfiseaza()">Ascunde / Afișează</button>
             <p id="paragraf">Acesta este paragraful care se ascunde și apare
                la apăsarea butonului.</p>
         </div>
 
-        <!-- 8. Hover -->
+        <!-- 8. Hover: onmouseover = mouse-ul a intrat, onmouseout = mouse-ul a iesit -->
         <div class="card">
             <h2>8. Trecerea mouse-ului</h2>
-            <div id="hover-text">Treci cu mouse-ul peste mine</div>
+            <div id="hover-text" onmouseover="mouseIntra()" onmouseout="mouseIese()">Treci cu mouse-ul peste mine</div>
         </div>
 
         <!-- 9. Slider -->
         <div class="card">
             <h2>9. Slider de imagini (la 3 secunde)</h2>
             <img id="slider-imagine" src="imagini/1.svg" alt="Imagine din slider">
-            <p id="slider-numar" style="text-align:center">1 / 4</p>
         </div>
 
         <!-- 10. Calculator -->
         <div class="card">
             <h2>10. Calculator</h2>
             <input type="text" id="ecran" value="0" readonly>
+            <input type="number" id="numar1" placeholder="Primul număr" style="width: 130px">
+            <input type="number" id="numar2" placeholder="Al doilea număr" style="width: 130px">
             <div class="taste">
-                <button class="gri">7</button><button class="gri">8</button><button class="gri">9</button><button>÷</button>
-                <button class="gri">4</button><button class="gri">5</button><button class="gri">6</button><button>×</button>
-                <button class="gri">1</button><button class="gri">2</button><button class="gri">3</button><button>-</button>
-                <button class="gri">0</button><button class="gri">.</button><button>=</button><button>+</button>
-                <button class="rosu" style="grid-column: span 4">C (șterge)</button>
+                <button onclick="calculeaza('+')">+</button>
+                <button onclick="calculeaza('-')">-</button>
+                <button onclick="calculeaza('*')">×</button>
+                <button onclick="calculeaza('/')">÷</button>
             </div>
         </div>
 

@@ -129,6 +129,7 @@ li { margin: 4px 0; }
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 4px;
+    margin-top: 6px;
 }
 
 .taste button { margin: 0; padding: 10px; font-size: 18px; }
@@ -141,8 +142,6 @@ li { margin: 4px 0; }
 }
 
 .lista-cu-butoane li span { flex: 1; }
-
-.bifat { text-decoration: line-through; color: var(--text-slab); }
 
 /* 2.10 - tabel */
 table { border-collapse: collapse; width: 100%; margin-top: 10px; }

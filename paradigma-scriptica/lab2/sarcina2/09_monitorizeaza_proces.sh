@@ -1,25 +1,17 @@
 #!/bin/bash
 # 9. Monitorizeaza un proces si afiseaza "Proces activ" daca ruleaza.
-# Verifica la fiecare cateva secunde, pana apesi Ctrl+C.
-# Utilizare:  ./09_monitorizeaza_proces.sh nume_proces [secunde]
-#   ex: ./09_monitorizeaza_proces.sh Finder
-#       ./09_monitorizeaza_proces.sh Safari 2
+# Verifica la fiecare 3 secunde, pana apesi Ctrl+C.
+# Utilizare:  bash 09_monitorizeaza_proces.sh nume_proces
+#   ex: bash 09_monitorizeaza_proces.sh Finder
 
-proces="$1"
-pauza="${2:-3}"                   # implicit verificam la 3 secunde
+proces="$1"                       # $1 = primul argument dat scriptului
 
-if [ -z "$proces" ]; then
-    echo "Utilizare: $0 nume_proces [secunde]"
-    exit 1
-fi
-
-echo "Monitorizez procesul '$proces' (la fiecare $pauza s). Oprire: Ctrl+C"
-while true; do
-    ora=$(date +%H:%M:%S)
-    if pgrep -x "$proces" > /dev/null; then     # pgrep gaseste procesul dupa nume
-        echo "[$ora] Proces activ"
+while true; do                    # repeta la nesfarsit (oprire: Ctrl+C)
+    pid=$(pgrep -x "$proces")     # pgrep -x = numarul procesului cu acest nume (gol daca nu ruleaza)
+    if [ -n "$pid" ]; then        # -n = textul NU este gol
+        echo "Proces activ"
     else
-        echo "[$ora] Procesul '$proces' NU rulează"
+        echo "Procesul '$proces' NU rulează"
     fi
-    sleep "$pauza"
+    sleep 3                       # asteapta 3 secunde
 done

@@ -7,6 +7,19 @@
 #   1. procedurile care se executa cand apasam un buton
 #   2. crearea ferestrei (campul pentru oras, butoanele, zonele de text)
 # Procedurile care vorbesc cu API-ul sunt in fisierul api.py.
+#
+# Ce apare din Tkinter (biblioteca din Python pentru ferestre):
+#   tk.Tk()                     fereastra programului
+#   tk.Frame(...)               un rand in care punem butoane
+#   tk.Button(..., command=p)   buton; cand il apasam se executa procedura p
+#   tk.Label(...)               un text simplu
+#   tk.Entry(...)               camp de o linie in care scrie utilizatorul
+#   tk.Text(...)                zona mare de text
+#   x.pack(...)                 aseaza elementul x in fereastra
+#   zona.get("1.0", "end")      tot textul din zona ("1.0" = inceputul, "end" = sfarsitul)
+#   messagebox.show...(a, b)    fereastra mica cu un mesaj
+#   filedialog.ask...()         fereastra in care alegem un fisier
+#   fereastra.mainloop()        porneste fereastra si asteapta apasarile de butoane
 
 import tkinter as tk
 from tkinter import filedialog, messagebox
@@ -68,7 +81,7 @@ def ia_orasul():
     if not api.este_conectat():
         messagebox.showwarning("API", "Mai întâi apasă «a. Conectare».")
         return None
-    nume = camp_oras.get().strip()
+    nume = camp_oras.get().strip()  # strip() taie spatiile de la margini
     if nume == "":
         messagebox.showwarning("API", "Scrie numele unui oraș.")
         return None
@@ -168,12 +181,12 @@ tk.Button(rand2, text="3. Prognoza pe ore", command=operatia_3).pack(side="left"
 # Rezultatul operatiei
 # Culorile le dam explicit, ca textul sa se vada si in tema intunecata (Dark Mode)
 tk.Label(fereastra, text="Rezultatul:", anchor="w").pack(fill="x", padx=6)
-zona_rezultat = tk.Text(fereastra, height=26, background="white", foreground="black")
-zona_rezultat.pack(fill="x", padx=6)
+zona_rezultat = tk.Text(fereastra, height=20, background="white", foreground="black")
+zona_rezultat.pack(fill="both", expand=True, padx=6)
 
 # Jurnalul comunicarii cu serverul
 tk.Label(fereastra, text="Jurnal (ce trimitem și ce primim):", anchor="w").pack(fill="x", padx=6)
-zona_jurnal = tk.Text(fereastra, height=10, background="#f4f4f4", foreground="black")
-zona_jurnal.pack(fill="both", expand=True, padx=6, pady=6)
+zona_jurnal = tk.Text(fereastra, height=8, background="#f4f4f4", foreground="black")
+zona_jurnal.pack(fill="x", padx=6, pady=6)
 
 fereastra.mainloop()

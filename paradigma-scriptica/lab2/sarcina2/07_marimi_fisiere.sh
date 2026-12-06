@@ -1,23 +1,19 @@
 #!/bin/bash
 # 7. Parcurge o lista de fisiere, afiseaza marimea fiecaruia in octeti
 #    si la final marimea totala.
-# Utilizare:  ./07_marimi_fisiere.sh fisier1 fisier2 ...
-#             (fara argumente: toate fisierele din directorul curent)
-
-if [ $# -eq 0 ]; then             # $# = cate argumente am primit
-    set -- *                      # lista devine: toate fisierele din director
-fi
+# Utilizare:  bash 07_marimi_fisiere.sh fisier1 fisier2 ...
+#   (toate fisierele din directorul curent:  bash 07_marimi_fisiere.sh * )
 
 total=0
 for fisier in "$@"; do            # "$@" = toate argumentele, pe rand
-    if [ -f "$fisier" ]; then
-        marime=$(wc -c < "$fisier" | tr -d ' ')     # numarul de octeti
+    if [ -f "$fisier" ]; then     # -f = exista si este fisier
+        # wc -c = numara octetii din fisier;  tr -d ' ' = sterge spatiile din raspuns
+        marime=$(wc -c < "$fisier" | tr -d ' ')
         echo "$fisier: $marime octeți"
-        total=$((total + marime))
-    elif [ ! -d "$fisier" ]; then
-        echo "$fisier: nu există"
+        total=$((total + marime))          # $(( )) = calcul cu numere
+    else
+        echo "$fisier: nu este un fișier"
     fi
 done
 
-echo "----------------------------"
 echo "Total: $total octeți"

@@ -5,75 +5,34 @@ Attribute VB_Name = "Macrocomenzi"
 ' Cum se foloseste:
 '   1. Deschide Excel, Tools > Macro > Visual Basic Editor  (sau Alt+F11 / Option+F11)
 '   2. File > Import File... si alege acest fisier (Macrocomenzi.bas)
-'   3. Ruleaza mai intai macrocomanda "PregatesteDateDeTest"
-'   4. Apoi ruleaza oricare macrocomanda: Tools > Macro > Macros... > alegi > Run
+'   3. Ruleaza o macrocomanda: Tools > Macro > Macros... > alegi > Run
 '
-' Fiecare macrocomanda este o procedura separata:  Sub Nume() ... End Sub
-
-Option Explicit   ' toate variabilele trebuie declarate cu Dim
-
-
-' ============================================================
-' 0. Pregatirea datelor de test (foile "Date", "Intrare", "Rezultate")
-' ============================================================
-Sub PregatesteDateDeTest()
-    Dim foaie As Worksheet
-    Dim i As Integer
-
-    ' Foaia "Date": un tabel cu antet si numere in coloana B
-    Set foaie = FoaieNouaSauExistenta("Date")
-    foaie.Cells.Clear
-    foaie.Range("A1").Value = "Produs"
-    foaie.Range("B1").Value = "Cantitate"
-    foaie.Range("C1").Value = "Pret"
-    foaie.Range("A2:C2").Value = Array("Mere", 12, 15.5)
-    foaie.Range("A3:C3").Value = Array("Pere", 7, 22)
-    foaie.Range("A4:C4").Value = Array("Prune", 30, 18)
-    foaie.Range("A5:C5").Value = Array("Struguri", 9, 35)
-    foaie.Range("A6:C6").Value = Array("Caise", 21, 40)
-
-    ' Foaia "Intrare": cateva valori in coloana A
-    Set foaie = FoaieNouaSauExistenta("Intrare")
-    foaie.Cells.Clear
-    For i = 1 To 10
-        foaie.Cells(i, 1).Value = "Element " & i
-    Next i
-
-    ' Foaia "Rezultate": goala, aici vom copia datele
-    Set foaie = FoaieNouaSauExistenta("Rezultate")
-    foaie.Cells.Clear
-
-    Worksheets("Date").Activate
-    MsgBox "Datele de test sunt gata: foile Date, Intrare si Rezultate.", vbInformation
-End Sub
-
-
-' Functie ajutatoare: exista deja o foaie cu acest nume?
-Function FoaieExista(nume As String) As Boolean
-    Dim foaie As Worksheet
-    FoaieExista = False
-    For Each foaie In ActiveWorkbook.Worksheets
-        If LCase(foaie.Name) = LCase(nume) Then
-            FoaieExista = True
-            Exit Function
-        End If
-    Next foaie
-End Function
-
-
-' Functie ajutatoare: intoarce foaia cu acest nume (o creeaza daca nu exista)
-Function FoaieNouaSauExistenta(nume As String) As Worksheet
-    If Not FoaieExista(nume) Then
-        Worksheets.Add(After:=Worksheets(Worksheets.Count)).Name = nume
-    End If
-    Set FoaieNouaSauExistenta = Worksheets(nume)
-End Function
+' Fiecare punct din sarcina este o procedura separata:  Sub Nume() ... End Sub
+' Numele incepe cu numarul punctului: P01_..., P02_..., ..., P10_...
+'
+' Ce trebuie sa fie in foaie inainte de rulare:
+'   punctele 4, 5, 8 - un mic tabel: antet in randul 1 (A1, B1, C1) si numere in coloana B
+'   punctul 6        - selecteaza cu mouse-ul celulele cu numere (de ex. B2:B6)
+'   punctul 10       - foile "Intrare" si "Rezultate" (le poti crea cu P07);
+'                      in coloana A din "Intrare" scrie cateva valori (se poate cu P03)
+'
+' Ce apare din VBA in acest fisier:
+'   Range("A1")                      celula A1
+'   Cells(3, 1)                      celula din randul 3, coloana 1 (adica A3)
+'   .Value                           continutul celulei
+'   For i = 1 To 50 ... Next i       repeta pentru i = 1, 2, ..., 50
+'   For Each x In ... Next x         repeta pentru fiecare element
+'   If ... Then ... End If           "daca ... atunci ..."
+'   MsgBox "text"                    fereastra cu un mesaj
+'   InputBox("text")                 fereastra in care utilizatorul scrie ceva
+'   "a" & "b"                        lipeste doua texte -> "ab"
+'   RGB(rosu, verde, albastru)       o culoare
 
 
 ' ============================================================
 ' 1. Scrie textul "Salut !" in celula A1
 ' ============================================================
-Sub ScrieSalut()
+Sub P01_ScrieSalut()
     Range("A1").Value = "Salut !"
 End Sub
 
@@ -81,12 +40,10 @@ End Sub
 ' ============================================================
 ' 2. Sterge continutul tuturor celulelor din foaia activa
 ' ============================================================
-Sub StergeTotContinutul()
-    Dim raspuns As VbMsgBoxResult
-    raspuns = MsgBox("Sigur stergi tot continutul foii " & ActiveSheet.Name & "?", _
-                     vbYesNo + vbQuestion)
-    If raspuns = vbYes Then
-        ActiveSheet.Cells.ClearContents
+' Mai intai intreaba, fiindca stergerea nu se poate anula.
+Sub P02_StergeTot()
+    If MsgBox("Sigur stergi tot continutul foii?", vbYesNo) = vbYes Then
+        Cells.ClearContents              ' Cells = toate celulele din foaia activa
     End If
 End Sub
 
@@ -94,10 +51,9 @@ End Sub
 ' ============================================================
 ' 3. Completeaza coloana A cu numerele de la 1 la 50
 ' ============================================================
-Sub CompleteazaColoanaA()
-    Dim i As Integer
+Sub P03_CompleteazaColoanaA()
     For i = 1 To 50
-        Cells(i, 1).Value = i        ' Cells(rand, coloana): coloana 1 = A
+        Cells(i, 1).Value = i            ' Cells(rand, coloana): coloana 1 = A
     Next i
 End Sub
 
@@ -105,117 +61,71 @@ End Sub
 ' ============================================================
 ' 4. Suma valorilor din coloana B, afisata in MsgBox
 ' ============================================================
-Sub SumaColoaneiB()
-    Dim ultimulRand As Long
-    Dim i As Long
-    Dim suma As Double
-
-    ' gasim ultimul rand completat din coloana B
-    ultimulRand = Cells(Rows.Count, "B").End(xlUp).Row
-
-    suma = 0
-    For i = 1 To ultimulRand
-        If IsNumeric(Cells(i, "B").Value) And Not IsEmpty(Cells(i, "B").Value) Then
-            suma = suma + Cells(i, "B").Value      ' textul (ex: antetul) este sarit
-        End If
-    Next i
-
-    MsgBox "Suma valorilor din coloana B este: " & suma, vbInformation, "Suma"
+' Folosim functia SUM din Excel. Textul (de ex. antetul) nu se aduna.
+Sub P04_SumaColoaneiB()
+    suma = WorksheetFunction.Sum(Range("B:B"))
+    MsgBox "Suma valorilor din coloana B este: " & suma
 End Sub
 
 
 ' ============================================================
-' 5. Formateaza antetul tabelului: bold, fundal gri, text alb
+' 5. Formateaza antetul tabelului: font bold, fundal gri, text alb
 ' ============================================================
-Sub FormateazaAntetul()
-    Dim ultimaColoana As Long
-    Dim antet As Range
-
-    ' antetul = randul 1, de la coloana A pana la ultima coloana completata
-    ultimaColoana = Cells(1, Columns.Count).End(xlToLeft).Column
-    Set antet = Range(Cells(1, 1), Cells(1, ultimaColoana))
-
-    antet.Font.Bold = True
-    antet.Interior.Color = RGB(128, 128, 128)     ' gri
-    antet.Font.Color = RGB(255, 255, 255)         ' alb
+' Range("A1").CurrentRegion = tabelul care incepe in celula A1
+' .Rows(1).Cells            = celulele din primul lui rand (antetul)
+Sub P05_FormateazaAntetul()
+    For Each celula In Range("A1").CurrentRegion.Rows(1).Cells
+        celula.Font.Bold = True                       ' font ingrosat
+        celula.Interior.Color = RGB(128, 128, 128)    ' fundal gri
+        celula.Font.Color = RGB(255, 255, 255)        ' text alb
+    Next celula
 End Sub
 
 
 ' ============================================================
 ' 6. Gaseste celula cu valoarea maxima dintr-un interval si o coloreaza in galben
 ' ============================================================
-' Intervalul: celulele selectate. Daca e selectata o singura celula,
-' cautam in tot tabelul din foaie (UsedRange).
-Sub EvidentiazaMaximul()
-    Dim interval As Range
-    Dim celula As Range
-    Dim celulaMaxima As Range
-
-    If Selection.Cells.Count > 1 Then
-        Set interval = Selection
-    Else
-        Set interval = ActiveSheet.UsedRange
-    End If
-
-    For Each celula In interval.Cells
-        If IsNumeric(celula.Value) And Not IsEmpty(celula.Value) Then
-            If celulaMaxima Is Nothing Then
-                Set celulaMaxima = celula
-            ElseIf celula.Value > celulaMaxima.Value Then
-                Set celulaMaxima = celula
-            End If
+' Intervalul = celulele selectate cu mouse-ul inainte de rulare (Selection).
+' Folosim functia MAX din Excel, apoi cautam celula care are aceasta valoare.
+Sub P06_EvidentiazaMaximul()
+    maxim = WorksheetFunction.Max(Selection)
+    For Each celula In Selection
+        If celula.Value = maxim And celula.Value <> "" Then   ' <> "" = celula nu este goala
+            celula.Interior.Color = RGB(255, 255, 0)          ' fundal galben
         End If
     Next celula
-
-    If celulaMaxima Is Nothing Then
-        MsgBox "In interval nu exista numere.", vbExclamation
-    Else
-        celulaMaxima.Interior.Color = vbYellow
-        MsgBox "Valoarea maxima este " & celulaMaxima.Value & _
-               " in celula " & celulaMaxima.Address(False, False), vbInformation
-    End If
 End Sub
 
 
 ' ============================================================
 ' 7. Cere un nume si creeaza o foaie noua cu acest nume
 ' ============================================================
-Sub CreeazaFoaieNoua()
-    Dim nume As String
-    nume = Trim(InputBox("Numele foii noi:", "Foaie noua"))
-
-    If nume = "" Then
-        Exit Sub                                  ' utilizatorul a apasat Cancel
+Sub P07_CreeazaFoaie()
+    nume = InputBox("Numele foii noi:")
+    If nume <> "" Then                   ' gol = utilizatorul a apasat Cancel
+        Worksheets.Add.Name = nume       ' adauga o foaie si ii pune numele
     End If
-    If FoaieExista(nume) Then
-        MsgBox "Foaia """ & nume & """ exista deja.", vbExclamation
-        Exit Sub
-    End If
-
-    Worksheets.Add(After:=Worksheets(Worksheets.Count)).Name = nume
-    MsgBox "Foaia """ & nume & """ a fost creata.", vbInformation
 End Sub
 
 
 ' ============================================================
 ' 8. Cere o valoare, o cauta in foaie si afiseaza adresa primei potriviri
 ' ============================================================
-Sub CautaValoare()
-    Dim valoare As String
-    Dim gasit As Range
-
-    valoare = InputBox("Ce valoare cauti?", "Cautare")
-    If valoare = "" Then Exit Sub
-
-    ' LookAt:=xlWhole = celula trebuie sa contina exact valoarea (nu doar o parte)
-    Set gasit = ActiveSheet.Cells.Find(What:=valoare, LookIn:=xlValues, LookAt:=xlWhole)
-
-    If gasit Is Nothing Then
-        MsgBox "Valoarea """ & valoare & """ nu a fost gasita.", vbExclamation
-    Else
-        gasit.Select
-        MsgBox "Prima potrivire este in celula " & gasit.Address(False, False), vbInformation
+' Trecem prin toate celulele folosite din foaie (UsedRange), rand cu rand.
+Sub P08_CautaValoare()
+    valoare = InputBox("Ce valoare cauti?")
+    If valoare = "" Then
+        Exit Sub                         ' utilizatorul a apasat Cancel
     End If
+
+    For Each celula In ActiveSheet.UsedRange
+        If celula.Text = valoare Then    ' .Text = textul afisat in celula
+            MsgBox "Prima potrivire este in celula " & celula.Address
+            Exit Sub                     ' am gasit, ne oprim
+        End If
+    Next celula
+
+    MsgBox "Valoarea nu a fost gasita."
 End Sub
 
 
@@ -223,11 +133,9 @@ End Sub
 ' 9. Afiseaza numele tuturor foilor in fereastra Immediate
 ' ============================================================
 ' Fereastra Immediate: in editorul VBA, View > Immediate Window (Ctrl+G).
-Sub AfiseazaNumeleFoilor()
-    Dim foaie As Worksheet
-    Debug.Print "Foile din fisierul " & ActiveWorkbook.Name & ":"
-    For Each foaie In ActiveWorkbook.Worksheets
-        Debug.Print "  - " & foaie.Name
+Sub P09_NumeleFoilor()
+    For Each foaie In Worksheets
+        Debug.Print foaie.Name           ' Debug.Print = scrie in fereastra Immediate
     Next foaie
 End Sub
 
@@ -235,15 +143,7 @@ End Sub
 ' ============================================================
 ' 10. Copiaza coloana A din foaia "Intrare" in coloana A din foaia "Rezultate"
 ' ============================================================
-Sub CopiazaIntrareInRezultate()
-    If Not FoaieExista("Intrare") Then
-        MsgBox "Nu exista foaia ""Intrare"".", vbExclamation
-        Exit Sub
-    End If
-    If Not FoaieExista("Rezultate") Then
-        Worksheets.Add(After:=Worksheets(Worksheets.Count)).Name = "Rezultate"
-    End If
-
-    Worksheets("Intrare").Columns("A").Copy Destination:=Worksheets("Rezultate").Columns("A")
-    MsgBox "Coloana A a fost copiata din ""Intrare"" in ""Rezultate"".", vbInformation
+' Foile "Intrare" si "Rezultate" trebuie sa existe deja (le poti crea cu P07).
+Sub P10_CopiazaColoanaA()
+    Worksheets("Intrare").Columns("A").Copy Worksheets("Rezultate").Columns("A")
 End Sub

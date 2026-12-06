@@ -1,323 +1,240 @@
 // Lucrarea de laborator 1 - Paradigma scriptica (JavaScript)
 // Sarcina 2
+//
+// Este facuta la fel ca Sarcina 1: fiecare buton din pagina HTML porneste
+// o functie de aici (onclick="..."), iar functia schimba ceva in pagina.
+//
+// Ce apare nou fata de Sarcina 1:
+//   let lista = [];                     o lista goala
+//   lista.push(x)                       adauga x la sfarsitul listei
+//   lista.splice(i, 1)                  scoate 1 element de pe pozitia i
+//   lista.length                        cate elemente are lista
+//   lista[i]                            elementul de pe pozitia i (numaram de la 0)
+//   { text: "abc", gata: false }        un obiect: mai multe valori, fiecare cu nume
+//   !x                                  "invers": din true face false si invers
+//   clearInterval(interval)             opreste ce a pornit setInterval
+//   localStorage.setItem("nume", text)  salveaza un text in browser (ramane si dupa reincarcare)
+//   localStorage.getItem("nume")        citeste textul salvat (null daca nu exista)
+//   JSON.stringify(lista)               face din lista un text (ca sa o putem salva)
+//   JSON.parse(text)                    face din text inapoi o lista
+//   async function + await              functia asteapta ceva care vine mai tarziu
+//   fetch(adresa)                       cere date de la un server
+//   try { ... } catch (eroare) { ... }  daca in "try" apare o eroare, se executa "catch"
 
 
 // ============================================================
-// 1. Ghiceste numarul aleator intre 1 si 100
+// 1. Numar aleator intre 1 si 100, utilizatorul il ghiceste ("mai mic" / "mai mare")
 // ============================================================
-let numarSecret = Math.floor(Math.random() * 100) + 1;
-let incercari = 0;
+let numarSecret = Math.floor(Math.random() * 100) + 1;   // de la 1 la 100
 
-document.getElementById("btn-ghiceste").addEventListener("click", function () {
-    const camp = document.getElementById("ghiceste-numar");
-    const numar = Number(camp.value);
-    const rezultat = document.getElementById("rez-ghiceste");
+function ghiceste() {
+    let numar = Number(document.getElementById("ghiceste-numar").value);
+    let rezultat = document.getElementById("rez-ghiceste");
 
-    if (camp.value === "" || numar < 1 || numar > 100) {
-        rezultat.textContent = "Introdu un număr de la 1 la 100.";
-        return;
-    }
-
-    incercari++;
     if (numar < numarSecret) {
-        rezultat.textContent = numar + " → mai mare ⬆";
+        rezultat.textContent = "Mai mare! Numărul secret este mai mare decât " + numar;
     } else if (numar > numarSecret) {
-        rezultat.textContent = numar + " → mai mic ⬇";
+        rezultat.textContent = "Mai mic! Numărul secret este mai mic decât " + numar;
     } else {
-        rezultat.textContent = "🎉 Ai ghicit! Numărul era " + numarSecret +
-                               ". Încercări: " + incercari;
+        rezultat.textContent = "Ai ghicit! Numărul secret era " + numarSecret;
     }
-    camp.value = "";
-    camp.focus();
-});
-
-document.getElementById("btn-joc-nou").addEventListener("click", function () {
-    numarSecret = Math.floor(Math.random() * 100) + 1;
-    incercari = 0;
-    document.getElementById("rez-ghiceste").textContent = "Am ales un număr nou. Ghicește!";
-});
+}
 
 
 // ============================================================
-// 2. Numara click-urile pe un buton (in timp real)
+// 2. Numara cate click-uri s-au facut pe un buton (in timp real)
 // ============================================================
 let clickuri = 0;
 
-document.getElementById("btn-click").addEventListener("click", function () {
-    clickuri++;
+function numaraClick() {
+    clickuri = clickuri + 1;
     document.getElementById("contor").textContent = clickuri;
-});
-
-
-// ============================================================
-// 3. Sistem de notite + 4. buton de stergere pentru fiecare nota
-// ============================================================
-function adaugaNota() {
-    const camp = document.getElementById("text-nota");
-    const text = camp.value.trim();
-    if (text === "") return;
-
-    const nota = document.createElement("li");
-
-    const span = document.createElement("span");
-    span.textContent = text;
-
-    const butonSterge = document.createElement("button");
-    butonSterge.textContent = "Șterge";
-    butonSterge.className = "rosu";
-    butonSterge.addEventListener("click", function () {
-        nota.remove();                       // stergem doar aceasta nota
-    });
-
-    nota.appendChild(span);
-    nota.appendChild(butonSterge);
-    document.getElementById("lista-notite").appendChild(nota);
-    camp.value = "";
 }
 
-document.getElementById("btn-adauga-nota").addEventListener("click", adaugaNota);
-document.getElementById("text-nota").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") adaugaNota();
-});
+
+// ============================================================
+// 3. Sistem de notite: scrii text, apesi "Adauga", nota apare in lista
+// ============================================================
+// Tinem notitele intr-o lista. Dupa fiecare schimbare desenam lista din nou.
+let notite = [];
+
+function afiseazaNotitele() {
+    let html = "";
+    for (let i = 0; i < notite.length; i++) {
+        html = html + "<li><span>" + notite[i] + "</span>" +
+            "<button class='rosu' onclick='stergeNota(" + i + ")'>Șterge</button></li>";
+    }
+    document.getElementById("lista-notite").innerHTML = html;
+}
+
+function adaugaNota() {
+    let camp = document.getElementById("text-nota");
+
+    if (camp.value === "") {
+        return;                     // nu adaugam o nota goala
+    }
+    notite.push(camp.value);
+    camp.value = "";
+    afiseazaNotitele();
+}
+
+
+// ============================================================
+// 4. Buton de stergere pentru fiecare nota
+// ============================================================
+// Butonul fiecarei note (creat mai sus) trimite pozitia ei: onclick='stergeNota(2)'
+function stergeNota(i) {
+    notite.splice(i, 1);
+    afiseazaNotitele();
+}
 
 
 // ============================================================
 // 5. Timer cu pornire, pauza si resetare (setInterval / clearInterval)
 // ============================================================
-let zecimi = 0;            // timpul trecut, in zecimi de secunda
-let intervalTimer = null;  // null = timerul este oprit
+let timp = 0;                // cate secunde au trecut
+let interval = null;         // null = timerul este oprit
 
-function afiseazaTimer() {
-    const minute = Math.floor(zecimi / 600);
-    const sec = Math.floor(zecimi / 10) % 60;
-    const z = zecimi % 10;
-    document.getElementById("timer").textContent =
-        String(minute).padStart(2, "0") + ":" + String(sec).padStart(2, "0") + "." + z;
+function ticTimer() {
+    timp = timp + 1;
+    document.getElementById("timer").textContent = timp;
 }
 
-document.getElementById("btn-timer-start").addEventListener("click", function () {
-    if (intervalTimer !== null) return;      // merge deja, nu pornim a doua oara
-    intervalTimer = setInterval(function () {
-        zecimi++;
-        afiseazaTimer();
-    }, 100);
-});
-
-document.getElementById("btn-timer-pauza").addEventListener("click", function () {
-    clearInterval(intervalTimer);            // oprim, dar pastram timpul
-    intervalTimer = null;
-});
-
-document.getElementById("btn-timer-reset").addEventListener("click", function () {
-    clearInterval(intervalTimer);
-    intervalTimer = null;
-    zecimi = 0;
-    afiseazaTimer();
-});
-
-
-// ============================================================
-// 6. Dark mode + 7. salvarea temei in localStorage
-// ============================================================
-// localStorage pastreaza date in browser si dupa reincarcarea paginii.
-function aplicaTema(tema) {
-    const buton = document.getElementById("btn-tema");
-    if (tema === "dark") {
-        document.body.classList.add("dark");     // CSS-ul schimba fundalul si textul
-        buton.textContent = "☀️ Mod luminos";
-    } else {
-        document.body.classList.remove("dark");
-        buton.textContent = "🌙 Mod întunecat";
+function pornesteTimer() {
+    if (interval === null) {                        // il pornim doar daca nu merge deja
+        interval = setInterval(ticTimer, 1000);     // ticTimer la fiecare secunda
     }
 }
 
-document.getElementById("btn-tema").addEventListener("click", function () {
-    let temaNoua = "dark";
-    if (document.body.classList.contains("dark")) {
-        temaNoua = "light";
+function pauzaTimer() {
+    clearInterval(interval);     // oprim, dar pastram timpul
+    interval = null;
+}
+
+function reseteazaTimer() {
+    clearInterval(interval);
+    interval = null;
+    timp = 0;
+    document.getElementById("timer").textContent = timp;
+}
+
+
+// ============================================================
+// 6. Mod intunecat (dark mode): un buton schimba fundalul si textul paginii
+// ============================================================
+// Punem pe <body> clasa "dark" sau "light". Culorile sunt in css/stil.css (body.dark).
+function schimbaTema() {
+    let tema = "dark";
+    if (document.body.className === "dark") {
+        tema = "light";
     }
-    aplicaTema(temaNoua);
-    localStorage.setItem("tema", temaNoua);       // salvam alegerea
-});
-
-// La incarcarea paginii aplicam tema salvata (daca exista)
-aplicaTema(localStorage.getItem("tema"));
+    document.body.className = tema;
+    localStorage.setItem("tema", tema);     // 7. salvam tema aleasa
+}
 
 
 // ============================================================
-// 8. To-do list: adaugare, bifare, stergere + salvare in localStorage
+// 7. Tema aleasa se salveaza in localStorage si se aplica la reincarcare
 // ============================================================
-// Fiecare sarcina este un obiect: { text: "...", gata: true/false }
-// In localStorage se pot pune doar texte, de aceea folosim JSON.stringify / JSON.parse.
-let sarcini = JSON.parse(localStorage.getItem("sarcini")) || [];
+// Aceste randuri se executa o data, cand se incarca pagina.
+if (localStorage.getItem("tema") === "dark") {
+    document.body.className = "dark";
+}
 
-function salveazaSarcinile() {
+
+// ============================================================
+// 8. To-do list: adaugi, bifezi si stergi sarcini, cu salvare in localStorage
+// ============================================================
+// Fiecare sarcina este un obiect: { text: "...", gata: true sau false }
+let sarcini = [];
+
+// La incarcarea paginii citim sarcinile salvate (daca exista)
+if (localStorage.getItem("sarcini") !== null) {
+    sarcini = JSON.parse(localStorage.getItem("sarcini"));
+}
+
+// Deseneaza lista din nou si o salveaza (o apelam dupa fiecare schimbare)
+function afiseazaSarcinile() {
+    let html = "";
+    for (let i = 0; i < sarcini.length; i++) {
+        let text = sarcini[i].text;
+        let bifat = "";
+        if (sarcini[i].gata) {
+            text = "<s>" + text + "</s>";       // <s> = text taiat cu o linie
+            bifat = "checked";
+        }
+        html = html + "<li>" +
+            "<input type='checkbox' " + bifat + " onclick='bifeazaSarcina(" + i + ")'>" +
+            "<span>" + text + "</span>" +
+            "<button class='rosu' onclick='stergeSarcina(" + i + ")'>Șterge</button></li>";
+    }
+    document.getElementById("lista-sarcini").innerHTML = html;
     localStorage.setItem("sarcini", JSON.stringify(sarcini));
 }
 
-// Deseneaza din nou toata lista dupa fiecare schimbare
-function afiseazaSarcinile() {
-    const lista = document.getElementById("lista-sarcini");
-    lista.innerHTML = "";
-
-    sarcini.forEach(function (sarcina, pozitie) {
-        const element = document.createElement("li");
-
-        const bifa = document.createElement("input");
-        bifa.type = "checkbox";
-        bifa.checked = sarcina.gata;
-        bifa.addEventListener("change", function () {
-            sarcini[pozitie].gata = bifa.checked;
-            salveazaSarcinile();
-            afiseazaSarcinile();
-        });
-
-        const text = document.createElement("span");
-        text.textContent = sarcina.text;
-        if (sarcina.gata) text.className = "bifat";
-
-        const butonSterge = document.createElement("button");
-        butonSterge.textContent = "Șterge";
-        butonSterge.className = "rosu";
-        butonSterge.addEventListener("click", function () {
-            sarcini.splice(pozitie, 1);           // scoatem sarcina din lista
-            salveazaSarcinile();
-            afiseazaSarcinile();
-        });
-
-        element.appendChild(bifa);
-        element.appendChild(text);
-        element.appendChild(butonSterge);
-        lista.appendChild(element);
-    });
-}
-
 function adaugaSarcina() {
-    const camp = document.getElementById("text-sarcina");
-    const text = camp.value.trim();
-    if (text === "") return;
-    sarcini.push({ text: text, gata: false });
-    salveazaSarcinile();
-    afiseazaSarcinile();
+    let camp = document.getElementById("text-sarcina");
+
+    if (camp.value === "") {
+        return;                     // nu adaugam o sarcina goala
+    }
+    sarcini.push({ text: camp.value, gata: false });
     camp.value = "";
+    afiseazaSarcinile();
 }
 
-document.getElementById("btn-adauga-sarcina").addEventListener("click", adaugaSarcina);
-document.getElementById("text-sarcina").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") adaugaSarcina();
-});
+function bifeazaSarcina(i) {
+    sarcini[i].gata = !sarcini[i].gata;
+    afiseazaSarcinile();
+}
 
-afiseazaSarcinile();   // la incarcare aratam sarcinile salvate
+function stergeSarcina(i) {
+    sarcini.splice(i, 1);
+    afiseazaSarcinile();
+}
+
+afiseazaSarcinile();     // la incarcarea paginii aratam sarcinile salvate
 
 
 // ============================================================
-// 9. Vremea cu fetch() de la API-ul public Open-Meteo
+// 9. Preia date despre vreme cu fetch() de la un API si le afiseaza pe pagina
 // ============================================================
-const descrieriVreme = {
-    0: "senin", 1: "predominant senin", 2: "parțial înnorat", 3: "înnorat",
-    45: "ceață", 48: "ceață", 51: "burniță", 53: "burniță", 55: "burniță",
-    61: "ploaie slabă", 63: "ploaie", 65: "ploaie puternică",
-    71: "ninsoare slabă", 73: "ninsoare", 75: "ninsoare puternică", 77: "grăunțe de zăpadă",
-    80: "averse", 81: "averse", 82: "averse puternice", 95: "furtună"
-};
-
-// "async" = functia poate astepta (await) raspunsul de la server
+// API-ul public Open-Meteo. In adresa scriem coordonatele orasului Balti
+// si ce date vrem: temperatura si viteza vantului.
 async function aflaVremea() {
-    const nume = document.getElementById("oras").value.trim();
-    const rezultat = document.getElementById("rez-vremea");
-    rezultat.textContent = "Se încarcă...";
+    let rezultat = document.getElementById("rez-vremea");
+    let adresa = "https://api.open-meteo.com/v1/forecast" +
+        "?latitude=47.76&longitude=27.93" +
+        "&current=temperature_2m,wind_speed_10m";
 
     try {
-        // Pasul 1: gasim coordonatele orasului
-        const raspunsOras = await fetch(
-            "https://geocoding-api.open-meteo.com/v1/search?count=10&language=en&name=" +
-            encodeURIComponent(nume));
-        const dateOras = await raspunsOras.json();
-        if (!dateOras.results) {
-            rezultat.textContent = "Orașul nu a fost găsit.";
-            return;
-        }
-        // API-ul pune primul cel mai mare oras (ex: "Balti" -> Baltimore),
-        // de aceea preferam orasul din Moldova, daca exista.
-        let oras = dateOras.results[0];
-        for (const o of dateOras.results) {
-            if (o.country_code === "MD") { oras = o; break; }
-        }
-
-        // Pasul 2: cerem vremea pentru aceste coordonate
-        const raspunsVreme = await fetch(
-            "https://api.open-meteo.com/v1/forecast?latitude=" + oras.latitude +
-            "&longitude=" + oras.longitude +
-            "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto");
-        const vremea = (await raspunsVreme.json()).current;
-
+        let raspuns = await fetch(adresa);      // trimitem cererea si asteptam raspunsul
+        let date = await raspuns.json();        // din raspuns (text JSON) facem un obiect
         rezultat.innerHTML =
-            oras.name + ", " + oras.country + "<br>" +
-            "🌡 Temperatura: " + vremea.temperature_2m + " °C<br>" +
-            "☁️ Cerul: " + (descrieriVreme[vremea.weather_code] || "cod " + vremea.weather_code) + "<br>" +
-            "💧 Umiditatea: " + vremea.relative_humidity_2m + " %<br>" +
-            "💨 Vântul: " + vremea.wind_speed_10m + " km/h";
+            "Temperatura: " + date.current.temperature_2m + " °C<br>" +
+            "Vântul: " + date.current.wind_speed_10m + " km/h";
     } catch (eroare) {
-        rezultat.textContent = "Eroare: nu am putut lua datele (verifică internetul).";
+        rezultat.textContent = "Nu am putut lua datele (verifică internetul).";
     }
 }
 
-document.getElementById("btn-vremea").addEventListener("click", aflaVremea);
-
 
 // ============================================================
-// 10. Functie asincrona care citeste un fisier JSON local si face un tabel
+// 10. Functie asincrona care citeste un fisier JSON local si il afiseaza intr-un tabel
 // ============================================================
-function construiesteTabel(date) {
-    if (!Array.isArray(date) || date.length === 0) {
-        document.getElementById("mesaj-json").textContent = "Fișierul trebuie să conțină o listă de obiecte.";
-        return;
-    }
-    const coloane = Object.keys(date[0]);      // numele coloanelor = cheile primului obiect
+// Porneste cand utilizatorul alege fisierul date.json: onchange="citesteJSON()"
+async function citesteJSON() {
+    let fisier = document.getElementById("fisier-json").files[0];   // fisierul ales
+    let text = await fisier.text();     // asteptam pana se citeste continutul
+    let date = JSON.parse(text);        // din text facem o lista de obiecte
 
-    let html = "<table><tr>";
-    for (const coloana of coloane) {
-        html += "<th>" + coloana + "</th>";
+    let html = "<table><tr><th>Nume</th><th>Grupa</th><th>Media</th></tr>";
+    for (let i = 0; i < date.length; i++) {
+        html = html + "<tr>" +
+            "<td>" + date[i].Nume + "</td>" +
+            "<td>" + date[i].Grupa + "</td>" +
+            "<td>" + date[i].Media + "</td></tr>";
     }
-    html += "</tr>";
-    for (const rand of date) {
-        html += "<tr>";
-        for (const coloana of coloane) {
-            html += "<td>" + rand[coloana] + "</td>";
-        }
-        html += "</tr>";
-    }
-    html += "</table>";
-
+    html = html + "</table>";
     document.getElementById("tabel-json").innerHTML = html;
-    document.getElementById("mesaj-json").textContent = "Rânduri citite: " + date.length;
 }
-
-// Varianta 1: citim fisierul date.json de langa pagina, cu fetch()
-async function incarcaJSON() {
-    try {
-        const raspuns = await fetch("date.json");
-        const date = await raspuns.json();
-        construiesteTabel(date);
-    } catch (eroare) {
-        // Cand pagina e deschisa direct ca fisier (file://), browserul blocheaza fetch().
-        document.getElementById("mesaj-json").textContent =
-            "Browserul nu permite fetch() din file://. Pornește un server " +
-            "(python3 -m http.server) sau alege fișierul mai sus.";
-    }
-}
-
-// Varianta 2: utilizatorul alege fisierul JSON de pe calculator
-async function citesteFisierAles(eveniment) {
-    const fisier = eveniment.target.files[0];
-    if (!fisier) return;
-    try {
-        const text = await fisier.text();
-        construiesteTabel(JSON.parse(text));
-    } catch (eroare) {
-        document.getElementById("mesaj-json").textContent = "Fișierul nu este un JSON corect.";
-    }
-}
-
-document.getElementById("btn-json").addEventListener("click", incarcaJSON);
-document.getElementById("fisier-json").addEventListener("change", citesteFisierAles);

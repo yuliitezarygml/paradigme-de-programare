@@ -1,24 +1,17 @@
 #!/bin/bash
 # 3. Copiaza un fisier in alt director, doar daca fisierul exista.
-# Utilizare:  ./03_copiaza_fisier.sh fisier director_destinatie
+# Utilizare:  bash 03_copiaza_fisier.sh fisier director
 
-fisier="$1"
-director="$2"
+fisier="$1"                       # $1 = primul argument
+director="$2"                     # $2 = al doilea argument
 
-if [ -z "$fisier" ] || [ -z "$director" ]; then
-    echo "Utilizare: $0 fisier director_destinatie"
-    exit 1
-fi
-
-if [ ! -f "$fisier" ]; then       # ! = NU
+if [ -f "$fisier" ]; then         # -f = exista si este fisier
+    if [ -d "$director" ]; then   # -d = exista si este director
+        cp "$fisier" "$director"  # cp = copiaza
+        echo "Am copiat '$fisier' în '$director'."
+    else
+        echo "Directorul '$director' nu există. Nu copiez nimic."
+    fi
+else
     echo "Fișierul '$fisier' nu există. Nu copiez nimic."
-    exit 1
 fi
-
-if [ ! -d "$director" ]; then
-    echo "Directorul '$director' nu există, îl creez."
-    mkdir -p "$director"
-fi
-
-cp "$fisier" "$director/"
-echo "Am copiat '$fisier' în '$director/'."
