@@ -2,260 +2,178 @@
 # Interactiunea cu o aplicatie externa prin API (Open-Meteo - vremea).
 #
 # Pornire:  python3 aplicatie.py
+#
+# Fisierul are doua parti:
+#   1. procedurile care se executa cand apasam un buton
+#   2. crearea ferestrei (campul pentru oras, butoanele, zonele de text)
+# Procedurile care vorbesc cu API-ul sunt in fisierul api.py.
 
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
 import api
 
-# Variabile globale ale programului
-fereastra = None
-camp_oras = None
-eticheta_stare = None
-zona_rezultat = None
-zona_jurnal = None
-
-date_primite = {}        # tot ce am primit de la API despre orasul curent
-
 
 # ============================================================
 # Proceduri pentru afisare
 # ============================================================
 
+
+# Sterge tot din zona de text si scrie textul nou
 def scrie_in_zona(zona, text):
-    zona.config(state="normal")
     zona.delete("1.0", "end")
     zona.insert("1.0", text)
-    zona.config(state="disabled")
 
 
+# Arata in fereastra tot ce am trimis si am primit pana acum
 def afiseaza_jurnalul():
-    scrie_in_zona(zona_jurnal, "\n".join(api.jurnal))
+    text = ""
+    for linie in api.jurnal:
+        text = text + linie + "\n"
+    scrie_in_zona(zona_jurnal, text)
     zona_jurnal.see("end")
 
 
-def afiseaza_starea():
-    if api.este_conectat():
-        eticheta_stare.config(text="● Conectat la Open-Meteo", fg="green")
+# Arata rezultatul unei operatii (None inseamna ca nu am primit datele)
+def afiseaza_rezultatul(text):
+    if text == None:
+        messagebox.showerror("API", "Nu am primit datele de la server.")
     else:
-        eticheta_stare.config(text="● Deconectat", fg="red")
-
-
-def adauga_dictionar(linii, titlu, dictionar):
-    linii.append(titlu)
-    for cheie in dictionar:
-        linii.append("   %s: %s" % (cheie, dictionar[cheie]))
-    linii.append("")
-
-
-def adauga_lista(linii, titlu, lista):
-    linii.append(titlu)
-    for element in lista:
-        linii.append("   " + element)
-    linii.append("")
-
-
-# Afiseaza tot ce am primit despre oras (din date_primite).
-def afiseaza_datele():
-    linii = []
-    if "oras" in date_primite:
-        o = date_primite["oras"]
-        linii.append("Orașul: %s, %s  (lat %s, lon %s)" % (
-            o["nume"], o["tara"], o["latitudine"], o["longitudine"]))
-        linii.append("")
-    if "vremea_acum" in date_primite:
-        adauga_dictionar(linii, "1. Vremea acum", date_primite["vremea_acum"])
-    if "prognoza_zile" in date_primite:
-        adauga_lista(linii, "2. Prognoza pe 7 zile", date_primite["prognoza_zile"])
-    if "prognoza_ore" in date_primite:
-        adauga_lista(linii, "3. Prognoza pe 24 de ore", date_primite["prognoza_ore"])
-    if "aer" in date_primite:
-        adauga_dictionar(linii, "4. Calitatea aerului", date_primite["aer"])
-    scrie_in_zona(zona_rezultat, "\n".join(linii))
+        scrie_in_zona(zona_rezultat, text)
+    afiseaza_jurnalul()
 
 
 # ============================================================
 # a. Conectare
 # ============================================================
 
+
 def actiune_conectare():
     if api.este_conectat():
         messagebox.showinfo("Conectare", "Suntem deja conectați.")
         return
-    try:
-        api.conecteaza()
-    except OSError as eroare:
-        api.deconecteaza()
-        messagebox.showerror("Conectare", "Nu ne putem conecta: %s\nVerifică internetul." % eroare)
-    afiseaza_starea()
+    if not api.conecteaza():
+        messagebox.showerror("Conectare", "Nu ne putem conecta. Verifică internetul.")
     afiseaza_jurnalul()
 
 
-# Verifica daca putem trimite o cerere.
-def poate_trimite():
+# ============================================================
+# a + b + d. Trimitem cererea si citim raspunsul (operatiile 1 - 3)
+# ============================================================
+
+
+# Transmite catre API numele orasului scris de utilizator si primeste datele lui.
+# Intoarce orasul gasit sau None daca nu putem continua.
+def ia_orasul():
     if not api.este_conectat():
         messagebox.showwarning("API", "Mai întâi apasă «a. Conectare».")
-        return False
-    if camp_oras.get().strip() == "":
-        messagebox.showwarning("API", "Scrie numele unui oraș.")
-        return False
-    return True
-
-
-# Transmitem numele orasului catre API si primim coordonatele lui.
-# Daca utilizatorul a scris alt oras, uitam datele vechi.
-def ia_orasul():
-    global date_primite
+        return None
     nume = camp_oras.get().strip()
-    if date_primite.get("cautat") != nume:
-        date_primite = {"cautat": nume, "oras": api.cauta_oras(nume)}
-    return date_primite["oras"]
-
-
-# ============================================================
-# a + b + d. Trimitem cererea, citim raspunsul (operatiile 1 - 4)
-# ============================================================
-
-def executa(operatie):
-    if not poate_trimite():
-        return
-    try:
-        oras = ia_orasul()
-        if operatie == 1:
-            date_primite["vremea_acum"] = api.vremea_acum(oras)
-        elif operatie == 2:
-            date_primite["prognoza_zile"] = api.prognoza_pe_zile(oras)
-        elif operatie == 3:
-            date_primite["prognoza_ore"] = api.prognoza_pe_ore(oras)
-        elif operatie == 4:
-            date_primite["aer"] = api.calitatea_aerului(oras)
-    except (ValueError, OSError) as eroare:
-        messagebox.showerror("API", str(eroare))
-    afiseaza_datele()
-    afiseaza_jurnalul()
+    if nume == "":
+        messagebox.showwarning("API", "Scrie numele unui oraș.")
+        return None
+    oras = api.cauta_oras(nume)
+    if oras == None:
+        afiseaza_jurnalul()
+        messagebox.showerror("API", "Orașul nu a fost găsit.")
+    return oras
 
 
 def operatia_1():
-    executa(1)
+    oras = ia_orasul()
+    if oras != None:
+        afiseaza_rezultatul(api.vremea_acum(oras))
+
 
 def operatia_2():
-    executa(2)
+    oras = ia_orasul()
+    if oras != None:
+        afiseaza_rezultatul(api.prognoza_pe_zile(oras))
+
 
 def operatia_3():
-    executa(3)
-
-def operatia_4():
-    executa(4)
+    oras = ia_orasul()
+    if oras != None:
+        afiseaza_rezultatul(api.prognoza_pe_ore(oras))
 
 
 # ============================================================
 # c. Salvare + Deschidere
 # ============================================================
+# Fereastra de alegere a fisierului intoarce un text gol
+# daca utilizatorul a apasat "Cancel".
+
 
 def actiune_salvare():
-    if len(date_primite) <= 2:
-        messagebox.showwarning("Salvare", "Încă nu am primit vremea de la API.")
+    text = zona_rezultat.get("1.0", "end").strip()
+    if text == "":
+        messagebox.showwarning("Salvare", "Încă nu am primit nimic de la API.")
         return
-    cale = filedialog.asksaveasfilename(
-        defaultextension=".json",
-        initialfile="vremea_" + date_primite["oras"]["nume"] + ".json",
-        filetypes=[("Fișiere JSON", "*.json")])
-    if cale == "":
+    cale = filedialog.asksaveasfilename(defaultextension=".txt", initialfile="vremea.txt")
+    if len(cale) == 0:
         return
-    api.salveaza_date(cale, date_primite)
+    api.salveaza_text(cale, text)
     messagebox.showinfo("Salvare", "Datele au fost salvate în:\n" + cale)
 
 
 def actiune_deschidere():
-    global date_primite
-    cale = filedialog.askopenfilename(filetypes=[("Fișiere JSON", "*.json")])
-    if cale == "":
+    cale = filedialog.askopenfilename()
+    if len(cale) == 0:
         return
-    date_primite = api.deschide_date(cale)
-    camp_oras.delete(0, "end")
-    camp_oras.insert(0, date_primite.get("cautat", ""))
-    afiseaza_datele()
+    scrie_in_zona(zona_rezultat, api.deschide_text(cale))
 
 
 # ============================================================
 # e. Inchiderea conexiunii (aplicatia noastra ramane deschisa)
 # ============================================================
 
+
 def actiune_deconectare():
     if not api.este_conectat():
         messagebox.showinfo("Deconectare", "Nu suntem conectați.")
         return
     api.deconecteaza()
-    afiseaza_starea()
     afiseaza_jurnalul()
 
 
 # ============================================================
-# Crearea ferestrei
+# Crearea ferestrei (programul principal)
 # ============================================================
+# pack() aseaza elementul in fereastra; side="left" = unul langa altul.
+# command=... spune ce procedura se executa cand apasam butonul.
 
-def adauga_butoane(parinte, butoane):
-    for text, comanda in butoane:
-        tk.Button(parinte, text=text, command=comanda).pack(side="left", padx=2)
+fereastra = tk.Tk()
+fereastra.title("Lucrarea 2 - API Open-Meteo (vremea)")
+fereastra.geometry("900x700")
 
+# Randul 1: conectare / deconectare (a, e) si salvare / deschidere (c)
+rand1 = tk.Frame(fereastra)
+rand1.pack(fill="x", padx=6, pady=4)
+tk.Button(rand1, text="a. Conectare", command=actiune_conectare).pack(side="left")
+tk.Button(rand1, text="e. Deconectare", command=actiune_deconectare).pack(side="left")
+tk.Button(rand1, text="c. Salvează", command=actiune_salvare).pack(side="left")
+tk.Button(rand1, text="c. Deschide", command=actiune_deschidere).pack(side="left")
 
-def creeaza_fereastra():
-    global fereastra, camp_oras, eticheta_stare, zona_rezultat, zona_jurnal
+# Randul 2: orasul si operatiile (d)
+rand2 = tk.Frame(fereastra)
+rand2.pack(fill="x", padx=6, pady=4)
+tk.Label(rand2, text="Orașul:").pack(side="left")
+camp_oras = tk.Entry(rand2, width=18)
+camp_oras.insert(0, "Bălți")
+camp_oras.pack(side="left")
+tk.Button(rand2, text="1. Vremea acum", command=operatia_1).pack(side="left")
+tk.Button(rand2, text="2. Prognoza 7 zile", command=operatia_2).pack(side="left")
+tk.Button(rand2, text="3. Prognoza pe ore", command=operatia_3).pack(side="left")
 
-    fereastra = tk.Tk()
-    fereastra.title("Lucrarea 2 — API Open-Meteo (vremea)")
-    fereastra.geometry("950x700")
+# Rezultatul operatiei
+# Culorile le dam explicit, ca textul sa se vada si in tema intunecata (Dark Mode)
+tk.Label(fereastra, text="Rezultatul:", anchor="w").pack(fill="x", padx=6)
+zona_rezultat = tk.Text(fereastra, height=26, background="white", foreground="black")
+zona_rezultat.pack(fill="x", padx=6)
 
-    # Randul 1: conectare / deconectare (a, e)
-    rand1 = tk.Frame(fereastra)
-    rand1.pack(fill="x", padx=6, pady=4)
-    adauga_butoane(rand1, [("a. Conectare", actiune_conectare),
-                           ("e. Deconectare", actiune_deconectare)])
-    eticheta_stare = tk.Label(rand1, font=("Arial", 13, "bold"))
-    eticheta_stare.pack(side="left", padx=12)
+# Jurnalul comunicarii cu serverul
+tk.Label(fereastra, text="Jurnal (ce trimitem și ce primim):", anchor="w").pack(fill="x", padx=6)
+zona_jurnal = tk.Text(fereastra, height=10, background="#f4f4f4", foreground="black")
+zona_jurnal.pack(fill="both", expand=True, padx=6, pady=6)
 
-    # Randul 2: orasul + operatiile (d)
-    rand2 = tk.Frame(fereastra)
-    rand2.pack(fill="x", padx=6, pady=4)
-    tk.Label(rand2, text="Orașul:").pack(side="left")
-    camp_oras = tk.Entry(rand2, width=18)
-    camp_oras.insert(0, "Bălți")
-    camp_oras.pack(side="left", padx=4)
-    adauga_butoane(rand2, [("1. Vremea acum", operatia_1),
-                           ("2. Prognoza 7 zile", operatia_2),
-                           ("3. Prognoza pe ore", operatia_3),
-                           ("4. Calitatea aerului", operatia_4)])
-
-    # Randul 3: salvare / deschidere (c)
-    rand3 = tk.Frame(fereastra)
-    rand3.pack(fill="x", padx=6, pady=4)
-    adauga_butoane(rand3, [("c. Salvează", actiune_salvare),
-                           ("c. Deschide", actiune_deschidere)])
-
-    # Jurnalul comunicarii cu serverul (jos)
-    # Culorile le dam explicit, ca textul sa se vada si in tema intunecata (Dark Mode)
-    zona_jurnal = tk.Text(fereastra, height=8, background="#f4f4f4", foreground="black",
-                          font=("Menlo", 11), state="disabled")
-    zona_jurnal.pack(side="bottom", fill="x", padx=6, pady=(0, 6))
-    tk.Label(fereastra, text="Jurnal (ce trimitem și ce primim):", anchor="w").pack(
-        side="bottom", fill="x", padx=6)
-
-    # Rezultatul (mijloc)
-    zona_rezultat = tk.Text(fereastra, wrap="word", font=("Menlo", 12), state="disabled",
-                            background="white", foreground="black")
-    zona_rezultat.pack(fill="both", expand=True, padx=6, pady=4)
-
-    afiseaza_starea()
-
-
-# ============================================================
-# Programul principal
-# ============================================================
-
-def main():
-    creeaza_fereastra()
-    fereastra.mainloop()
-
-
-if __name__ == "__main__":
-    main()
+fereastra.mainloop()

@@ -1,362 +1,311 @@
-# Lucrarea de laborator 2 - Probleme de sah
+# Lucrarea de laborator 2 - Paradigma functionala (Probleme de sah)
 #
-# Reguli ale programarii functionale folosite aici:
-#   - nu folosim bucle (for / while), in locul lor folosim RECURSIA
-#   - nu modificam listele primite (fara .append()), mereu cream o lista noua cu +
-#   - lucram doar cu functii simple si recursie (fara map, filter, lambda)
+# Regula principala: NU folosim bucle (for / while), doar RECURSIE.
 #
-# Tabla are N x N patratele. Un patratel este o pereche (rand, coloana),
-# unde randurile si coloanele sunt numerotate de la 0 la N - 1.
-# O plasare este o lista de patratele pe care stau figurile.
+# Cum tinem minte tabla:
+#   - tabla are N x N patratele (N = 8)
+#   - un patratel este o lista [rand, coloana], numarate de la 0 la 7
+#     ([0, 0] este coltul din stanga-sus, [7, 7] este coltul din dreapta-jos)
+#   - o plasare este o lista de patratele pe care stau figurile
+#
+# Ce apare din Python in acest fisier:
+#   p[0], p[1]     randul si coloana patratelului p
+#   L[0]           primul element din lista L
+#   L[1:]          lista L fara primul element
+#   L[-1]          ultimul element din lista L
+#   [1, 2] + [3]   lipim doua liste -> [1, 2, 3]
+#   len(L)         cate elemente are lista L
+#   x in L         adevarat daca x se gaseste in lista L
+#   abs(x)         numarul x fara semn: abs(-3) -> 3
+#   a % b          restul impartirii lui a la b: 6 % 4 -> 2
+#   and, or, not   "si", "sau", "nu"
+#   str(5)         transforma numarul in text: "5"
+#   "\n"           trecere la rand nou intr-un text
 
 N = 8
 
 
 # ============================================================
-# Functii ajutatoare
+# Cum ataca figurile
 # ============================================================
+# a si b sunt doua patratele. Functia intoarce True (adevarat)
+# daca figura de pe patratelul a ataca patratelul b.
 
 
-# Verifica daca patratelul p = (rand, coloana) este in interiorul tablei.
-def pe_tabla(p):
-    rand = p[0]
-    coloana = p[1]
-    return 0 <= rand < N and 0 <= coloana < N
-
-
-# Verifica daca putem pune o figura noua pe patratelul p:
-# parcurgem lista figurilor deja plasate si vedem daca vreuna il ataca.
-def e_liber(p, plasate, ataca):
-    if len(plasate) == 0:
-        return True
-    prima_figura = plasate[0]
-    if ataca(prima_figura, p):
-        return False
-    return e_liber(p, plasate[1:], ataca)
-
-
-# Cum ataca fiecare figura (a si b sunt doua patratele):
+# Turnul: acelasi rand sau aceeasi coloana
 def ataca_turn(a, b):
-    # Aceeasi linie sau aceeasi coloana
     return a[0] == b[0] or a[1] == b[1]
 
 
+# Nebunul: aceeasi diagonala (distanta pe randuri = distanta pe coloane)
 def ataca_nebun(a, b):
-    # Aceeasi diagonala
     return abs(a[0] - b[0]) == abs(a[1] - b[1])
 
 
+# Regina: ca turnul sau ca nebunul
 def ataca_regina(a, b):
-    # Regina ataca ca turnul sau ca nebunul
     return ataca_turn(a, b) or ataca_nebun(a, b)
 
 
+# Calul: saritura in forma de L (1 intr-o directie si 2 in cealalta)
 def ataca_cal(a, b):
-    # Saritura in forma de L: 1 intr-o directie si 2 in cealalta
     dr = abs(a[0] - b[0])
     dc = abs(a[1] - b[1])
     return (dr == 1 and dc == 2) or (dr == 2 and dc == 1)
 
 
-# Desenarea tablei. "simbol(p)" spune ce scriem in patratelul p.
-def celula_text(valoare):
-    s = str(valoare)
-    if len(s) == 1:
-        return " " + s
-    return s
+# ============================================================
+# Cautarea plasarilor (aceeasi functie pentru toate figurile)
+# ============================================================
 
 
-def deseneaza_celule(r, c, simbol):
-    if c == N:
-        return ""
-    text = celula_text(simbol((r, c)))
-    return " " + text + deseneaza_celule(r, c + 1, simbol)
+# Verifica daca patratelul p este liber: nicio figura deja plasata nu il ataca.
+# "ataca" este una dintre functiile de mai sus (de exemplu ataca_turn).
+def e_liber(p, plasate, ataca):
+    if plasate == []:
+        return True
+    if ataca(plasate[0], p):
+        return False
+    return e_liber(p, plasate[1:], ataca)
 
 
-def deseneaza_randuri(r, simbol):
-    if r == N:
-        return ""
-    linie = "  " + str(N - r) + deseneaza_celule(r, 0, simbol)
-    return linie + "\n" + deseneaza_randuri(r + 1, simbol)
-
-
-def deseneaza_litere(c):
-    if c == N:
-        return ""
-    litera = "abcdefgh"[c]
-    return "  " + litera + deseneaza_litere(c + 1)
-
-
-def deseneaza(simbol):
-    return deseneaza_randuri(0, simbol) + "   " + deseneaza_litere(0)
-
-
-def deseneaza_plasare(plasate, figura):
-    def simbol(p):
-        if p in plasate:
-            return figura
-        return "·"
-
-    return deseneaza(simbol)
+# Ideea comuna pentru toate figurile:
+#   impartim tabla in GRUPURI de patratele, astfel incat in fiecare grup
+#   sa incapa cel mult o figura (de exemplu, la turnuri un grup = un rand).
+#   Numarul maxim de figuri = numarul de grupuri: cate o figura in fiecare grup.
+#
+# plaseaza(grupuri, plasate, ataca) intoarce lista tuturor plasarilor.
+#   grupuri - grupurile in care inca nu am pus nimic
+#   plasate - figurile puse pana acum
+#
+# Luam primul patratel p din primul grup si avem doua variante:
+#   cu_p   - punem figura pe p (daca e liber) si trecem la grupurile urmatoare
+#   fara_p - nu punem figura pe p si incercam restul patratelelor din grup
+def plaseaza(grupuri, plasate, ataca):
+    if grupuri == []:
+        return [plasate]  # am pus cate o figura in fiecare grup -> o plasare gata
+    grup = grupuri[0]
+    if grup == []:
+        return []  # in acest grup nu am reusit sa punem nimic -> drum gresit
+    p = grup[0]
+    fara_p = plaseaza([grup[1:]] + grupuri[1:], plasate, ataca)
+    if e_liber(p, plasate, ataca):
+        cu_p = plaseaza(grupuri[1:], plasate + [p], ataca)
+        return cu_p + fara_p
+    return fara_p
 
 
 # ============================================================
-# Plasare rand cu rand (pentru turnuri si regine)
+# 2. Turnuri si 4. Regine
 # ============================================================
-# Doua turnuri (sau regine) pe acelasi rand se ataca, deci pe fiecare rand
-# sta cel mult o figura. Numarul maxim este N = 8: cate o figura pe fiecare rand.
+# Doua turnuri (sau doua regine) pe acelasi rand se ataca.
+# Deci un grup = un rand. Sunt 8 randuri -> maxim 8 figuri.
 
 
-def incearca_coloane(rand, c, plasate, ataca):
+# Patratelele randului r, incepand cu coloana c:
+#    patratele_rand(2, 0) -> [[2, 0], [2, 1], [2, 2], ..., [2, 7]]
+def patratele_rand(r, c):
     if c == N:
         return []
-    p = (rand, c)
-    if e_liber(p, plasate, ataca):
-        cu_figura = plaseaza_pe_randuri(rand + 1, plasate + [p], ataca)
-    else:
-        cu_figura = []
-    alte_coloane = incearca_coloane(rand, c + 1, plasate, ataca)
-    return cu_figura + alte_coloane
+    return [[r, c]] + patratele_rand(r, c + 1)
 
 
-def plaseaza_pe_randuri(rand, plasate, ataca):
-    if rand == N:
-        return [plasate]
-    return incearca_coloane(rand, 0, plasate, ataca)
+# Lista tuturor randurilor, incepand cu randul r
+def randuri(r):
+    if r == N:
+        return []
+    return [patratele_rand(r, 0)] + randuri(r + 1)
 
 
-# 2. Turnuri: maxim N = 8
 def turnuri():
-    return plaseaza_pe_randuri(0, [], ataca_turn)
+    return plaseaza(randuri(0), [], ataca_turn)
 
 
-# 4. Regine: maxim N = 8
 def regine():
-    return plaseaza_pe_randuri(0, [], ataca_regina)
+    return plaseaza(randuri(0), [], ataca_regina)
 
 
 # ============================================================
 # 1. Nebuni
 # ============================================================
 # Diagonala "/" cu numarul d contine patratelele cu rand + coloana = d.
-# Sunt 2N - 1 = 15 astfel de diagonale, pe fiecare sta cel mult un nebun.
-# Maximul este 2N - 2 = 14 nebuni, deci exact o diagonala ramane goala.
+# Sunt 15 astfel de diagonale (d = 0, 1, ..., 14).
+# Doi nebuni pe aceeasi diagonala se ataca, deci un grup = o diagonala.
 #
-# Pornim de la diagonalele scurte din colturi (0 si 14) spre centru (7),
-# ca variantele gresite sa se opreasca mai devreme.
+# Diagonalele 0 si 14 au cate un singur patratel: colturile [0, 0] si [7, 7].
+# Aceste doua colturi se ataca intre ele, deci le punem in acelasi grup.
+# Raman 14 grupuri -> maxim 14 nebuni.
 
 
-def patratele_diagonala(d, r):
+# Patratelele diagonalei d, incepand cu randul r:
+#    diagonala(2, 0) -> [[0, 2], [1, 1], [2, 0]]
+def diagonala(d, r):
     if r == N:
         return []
-    p = (r, d - r)
-    rest = patratele_diagonala(d, r + 1)
-    if pe_tabla(p):
-        return [p] + rest
-    return rest
+    c = d - r
+    if 0 <= c < N:
+        return [[r, c]] + diagonala(d, r + 1)
+    return diagonala(d, r + 1)
 
 
-def diagonala(d):
-    return patratele_diagonala(d, 0)
-
-
-def ordine_diagonale(stanga, dreapta):
-    if stanga > dreapta:
+# Lista diagonalelor de la d pana la 13 (fara cele doua colturi)
+def diagonale(d):
+    if d == 2 * N - 2:
         return []
-    if stanga == dreapta:
-        return [stanga]
-    return [stanga, dreapta] + ordine_diagonale(stanga + 1, dreapta - 1)
-
-
-def incearca_pe_diagonala(patratele, rest_diagonale, plasate, sarituri):
-    if len(patratele) == 0:
-        return []
-    p = patratele[0]
-    if e_liber(p, plasate, ataca_nebun):
-        cu_nebun = plaseaza_nebuni(rest_diagonale, plasate + [p], sarituri)
-    else:
-        cu_nebun = []
-    alte_patratele = incearca_pe_diagonala(
-        patratele[1:], rest_diagonale, plasate, sarituri
-    )
-    return cu_nebun + alte_patratele
-
-
-def plaseaza_nebuni(diagonale, plasate, sarituri):
-    if len(diagonale) == 0:
-        return [plasate]
-    patratele = diagonala(diagonale[0])
-    cu_nebun = incearca_pe_diagonala(patratele, diagonale[1:], plasate, sarituri)
-    if sarituri > 0:
-        fara_nebun = plaseaza_nebuni(diagonale[1:], plasate, sarituri - 1)
-    else:
-        fara_nebun = []
-    return cu_nebun + fara_nebun
+    return [diagonala(d, 0)] + diagonale(d + 1)
 
 
 def nebuni():
-    diagonale = ordine_diagonale(0, 2 * N - 2)
-    return plaseaza_nebuni(diagonale, [], 1)  # 15 diagonale, 14 nebuni -> o saritura
+    colturi = [[0, 0], [N - 1, N - 1]]
+    return plaseaza([colturi] + diagonale(1), [], ataca_nebun)
 
 
 # ============================================================
 # 3. Cai
 # ============================================================
-# Impartim tabla in blocuri de 2 x 4. In fiecare bloc sunt 4 perechi de
-# patratele care se ataca intre ele prin saritura calului:
+# Impartim tabla in 32 de perechi de patratele care se ataca intre ele
+# prin saritura calului. Un grup = o pereche -> maxim 32 de cai.
 #
-#     A B C D        perechile: A-a, B-b, C-c, D-d
-#     c d a b
-#
-# Pe toata tabla sunt 32 de perechi si in fiecare pereche poate sta cel mult
-# un cal. Deci maximul este 32 de cai: exact cate un cal in fiecare pereche.
-# Mergem pereche cu pereche si alegem unul dintre cele doua patratele.
+# Perechea patratelului [r, c] se afla pe randul urmator:
+#   in coloanele 0, 1, 4, 5 -> cu doua coloane la dreapta: [r + 1, c + 2]
+#   in coloanele 2, 3, 6, 7 -> cu doua coloane la stanga:  [r + 1, c - 2]
 
 
-def perechi_bloc(r, c):
-    return [
-        ((r, c), (r + 1, c + 2)),
-        ((r, c + 1), (r + 1, c + 3)),
-        ((r, c + 2), (r + 1, c)),
-        ((r, c + 3), (r + 1, c + 1)),
-    ]
+def pereche(r, c):
+    if c % 4 < 2:
+        return [[r, c], [r + 1, c + 2]]
+    return [[r, c], [r + 1, c - 2]]
 
 
-def perechi_pe_rand(r, c):
-    if c >= N:
+# Lista tuturor perechilor. Mergem pe randurile 0, 2, 4, 6
+# (randurile 1, 3, 5, 7 sunt a doua jumatate a perechilor).
+def perechi(r, c):
+    if r == N:
         return []
-    return perechi_bloc(r, c) + perechi_pe_rand(r, c + 4)
-
-
-def toate_perechile(r):
-    if r >= N:
-        return []
-    return perechi_pe_rand(r, 0) + toate_perechile(r + 2)
-
-
-def plaseaza_cai(perechi, plasate):
-    if len(perechi) == 0:
-        return [plasate]
-    p1 = perechi[0][0]
-    p2 = perechi[0][1]
-    if e_liber(p1, plasate, ataca_cal):
-        varianta1 = plaseaza_cai(perechi[1:], plasate + [p1])
-    else:
-        varianta1 = []
-    if e_liber(p2, plasate, ataca_cal):
-        varianta2 = plaseaza_cai(perechi[1:], plasate + [p2])
-    else:
-        varianta2 = []
-    return varianta1 + varianta2
+    if c == N:
+        return perechi(r + 2, 0)
+    return [pereche(r, c)] + perechi(r, c + 1)
 
 
 def cai():
-    return plaseaza_cai(toate_perechile(0), [])
+    return plaseaza(perechi(0, 0), [], ataca_cal)
 
 
 # ============================================================
 # 5. Drumul calului
 # ============================================================
-# Cautam un drum care trece prin fiecare patratel o singura data.
-# Ca sa gasim drumul repede, incercam mai intai patratelele din care
-# calul are cele mai putine mutari libere (regula lui Warnsdorff).
-# Daca o alegere nu duce la solutie, ne intoarcem si incercam alta.
+# Cautam un drum care trece prin fiecare patratel exact o data.
+# "drum" este lista patratelelor prin care calul a trecut deja.
+#
+# Regula lui Warnsdorff: calul sare mereu in patratelul din care
+# are cele mai putine iesiri (mutari libere mai departe).
+# Cu ordinea sariturilor de mai jos, regula gaseste drumul pe tabla 8 x 8
+# din oricare patratel de start (am verificat toate cele 64).
 
-SARITURI = [(1, 2), (2, 1), (2, -1), (1, -2), (-1, -2), (-2, -1), (-2, 1), (-1, 2)]
+# Cele 8 sarituri ale calului: [cate randuri, cate coloane]
+SARITURI = [[2, 1], [1, -2], [-2, -1], [-2, 1], [2, -1], [-1, -2], [-1, 2], [1, 2]]
 
 
-def mutari_din(p, drum, sarituri):
-    if len(sarituri) == 0:
+# Verifica daca patratelul p este in interiorul tablei
+def pe_tabla(p):
+    return 0 <= p[0] < N and 0 <= p[1] < N
+
+
+# Patratelele in care calul poate sari din p si prin care inca nu a trecut.
+# Incercam pe rand fiecare saritura din lista "sarituri".
+def mutari(p, drum, sarituri):
+    if sarituri == []:
         return []
     s = sarituri[0]
-    q = (p[0] + s[0], p[1] + s[1])
-    rest = mutari_din(p, drum, sarituri[1:])
+    q = [p[0] + s[0], p[1] + s[1]]
     if pe_tabla(q) and q not in drum:
-        return [q] + rest
-    return rest
+        return [q] + mutari(p, drum, sarituri[1:])
+    return mutari(p, drum, sarituri[1:])
 
 
-def mutari(p, drum):
-    return mutari_din(p, drum, SARITURI)
+# Cate iesiri are calul daca ajunge in patratelul q
+def iesiri(q, drum):
+    return len(mutari(q, drum, SARITURI))
 
 
-def numar_continuari(q, drum):
-    return len(mutari(q, drum + [q]))
+# Alege din lista de candidati patratelul cu cele mai putine iesiri
+def cel_mai_bun(candidati, drum):
+    if len(candidati) == 1:
+        return candidati[0]
+    primul = candidati[0]
+    din_rest = cel_mai_bun(candidati[1:], drum)
+    if iesiri(primul, drum) <= iesiri(din_rest, drum):
+        return primul
+    return din_rest
 
 
-def insereaza_candidat(q, lista_sortata, drum):
-    if len(lista_sortata) == 0:
-        return [q]
-    if numar_continuari(q, drum) <= numar_continuari(lista_sortata[0], drum):
-        return [q] + lista_sortata
-    return [lista_sortata[0]] + insereaza_candidat(q, lista_sortata[1:], drum)
-
-
-def sorteaza_candidati(candidati, drum):
-    if len(candidati) == 0:
-        return []
-    rest_sortat = sorteaza_candidati(candidati[1:], drum)
-    return insereaza_candidat(candidati[0], rest_sortat, drum)
-
-
-def incearca_candidati(candidati, drum):
-    if len(candidati) == 0:
-        return None
-    rezultat = cauta_drum(drum + [candidati[0]])
-    if rezultat is not None:
-        return rezultat
-    return incearca_candidati(candidati[1:], drum)
-
-
+# Prelungeste drumul cu cate o saritura, pana trece prin toate patratelele.
+# Intoarce None daca drumul s-a blocat.
 def cauta_drum(drum):
     if len(drum) == N * N:
         return drum
-    candidati = sorteaza_candidati(mutari(drum[-1], drum), drum)
-    return incearca_candidati(candidati, drum)
-
-
-def drumul_calului(start):
-    return cauta_drum([start])
+    candidati = mutari(drum[-1], drum, SARITURI)
+    if candidati == []:
+        return None
+    return cauta_drum(drum + [cel_mai_bun(candidati, drum)])
 
 
 # ============================================================
-# Exemple de rulare (afisate in aceeasi ordine ca in enunt)
+# Desenarea tablei
+# ============================================================
+# Ambele functii merg patratel cu patratel: [r, c], apoi [r, c + 1], ...
+# Cand randul s-a terminat (c == N), trec la randul urmator.
+
+
+# Tabla cu figuri: litera figurii unde sta o figura, punct in rest
+def deseneaza(plasate, litera, r, c):
+    if r == N:
+        return ""
+    if c == N:
+        return "\n" + deseneaza(plasate, litera, r + 1, 0)
+    if [r, c] in plasate:
+        return "  " + litera + deseneaza(plasate, litera, r, c + 1)
+    return "  ." + deseneaza(plasate, litera, r, c + 1)
+
+
+# Tabla cu drumul calului: in fiecare patratel scriem a cata mutare este
+def deseneaza_drum(drum, r, c):
+    if r == N:
+        return ""
+    if c == N:
+        return "\n" + deseneaza_drum(drum, r + 1, 0)
+    numar = drum.index([r, c]) + 1  # pozitia patratelului in drum
+    if numar < 10:
+        text = "  " + str(numar)
+    else:
+        text = " " + str(numar)
+    return text + deseneaza_drum(drum, r, c + 1)
+
+
+# ============================================================
+# Exemple de rulare
 # ============================================================
 
-print("Paradigma Funcțională - Lucrarea de laborator 2 (Probleme de șah)")
-print(f"Tabla: {N} x {N}")
 
-
-def afiseaza_plasari(plasari, figura):
-    if len(plasari) == 0:
-        return
-    print(deseneaza_plasare(plasari[0], figura))
-    print()
-    afiseaza_plasari(plasari[1:], figura)
-
-
-def afiseaza(titlu, plasari, figura, cate):
+# Afiseaza cate plasari am gasit si deseneaza primele doua
+def afiseaza(titlu, plasari, litera):
     print()
     print(titlu)
-    print("   Numărul maxim de figuri:  ", len(plasari[0]))
-    print("   Numărul de plasări găsite:", len(plasari))
-    print(f"   Primele {cate} plasări:")
-    afiseaza_plasari(plasari[:cate], figura)
+    print("   Numarul maxim de figuri:  ", len(plasari[0]))
+    print("   Numarul de plasari gasite:", len(plasari))
+    print("   Primele doua plasari:")
+    print(deseneaza(plasari[0], litera, 0, 0))
+    print(deseneaza(plasari[1], litera, 0, 0))
 
 
-afiseaza("1. Nebuni — niciun nebun nu atacă alt nebun", nebuni(), "♗", 2)
-afiseaza("2. Turnuri — niciun turn nu atacă alt turn", turnuri(), "♖", 2)
-afiseaza("3. Cai — niciun cal nu atacă alt cal", cai(), "♘", 2)
-afiseaza("4. Regine — nicio regină nu atacă altă regină", regine(), "♕", 2)
+print("Paradigma Funcțională - Lucrarea de laborator 2 (Probleme de șah)")
+
+afiseaza("1. Nebuni (N)", nebuni(), "N")
+afiseaza("2. Turnuri (T)", turnuri(), "T")
+afiseaza("3. Cai (C)", cai(), "C")
+afiseaza("4. Regine (R)", regine(), "R")
 
 print()
-print("5. Drumul calului — trece prin fiecare pătrățel o singură dată")
-drum = drumul_calului((0, 0))
-print("   Pornim din a8. Numărul din pătrățel = a câta mutare este.")
-
-
-def simbol_drum(p):
-    return drum.index(p) + 1
-
-
-print(deseneaza(simbol_drum))
+print("5. Drumul calului (pornim din coltul stanga-sus)")
+print("   Numarul din patratel = a cata mutare este.")
+print(deseneaza_drum(cauta_drum([[0, 0]]), 0, 0))
