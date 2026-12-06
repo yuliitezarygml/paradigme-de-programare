@@ -1,36 +1,3 @@
-# Lucrarea de laborator 1 - Paradigma functionala (ecuatii)
-#
-# Regula principala: NU folosim bucle (for / while).
-# In locul lor folosim RECURSIA: functia se apeleaza pe ea insasi
-# cu o problema mai mica, pana ajunge la cazul cel mai simplu.
-#
-# Tot ce trebuie sa stii din Python pentru acest fisier:
-#   def nume(a, b):   definim o functie cu parametrii a si b
-#   return valoare    functia intoarce rezultatul si se opreste
-#   if conditie:      "daca" - randurile de sub el se executa doar cand conditia este adevarata
-#   [1, 2, 3]         o lista
-#   []                lista goala
-#   L[0]              primul element din lista L
-#   L[1:]             lista L fara primul element
-#   [1, 2] + [3]      lipim doua liste -> [1, 2, 3]
-#   x in L            adevarat daca x se gaseste in lista L
-#   None              "nimic" (nu exista rezultat)
-
-
-# ============================================================
-# 1. Constructia listelor finite
-# ============================================================
-
-
-# a. Lista patratelor numerelor naturale pana la N
-#    patrate(3) -> [0, 1, 4, 9]
-#
-#    Cum lucreaza, pas cu pas:
-#       patrate(3) = patrate(2) + [9]
-#       patrate(2) = patrate(1) + [4]
-#       patrate(1) = patrate(0) + [1]
-#       patrate(0) = [0]               <- aici recursia se opreste
-#    Rezultat: [0] + [1] + [4] + [9] = [0, 1, 4, 9]
 def patrate(N):
     if N <= 0:
         return [0]
