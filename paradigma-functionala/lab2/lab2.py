@@ -1,13 +1,4 @@
 # Lucrarea de laborator 2 - Paradigma functionala (Probleme de sah)
-#
-# Regula principala: NU folosim bucle (for / while), doar RECURSIE.
-#
-# Cum tinem minte tabla:
-#   - tabla are N x N patratele (N = 8)
-#   - un patratel este o lista [rand, coloana], numarate de la 0 la 7
-#     ([0, 0] este coltul din stanga-sus, [7, 7] este coltul din dreapta-jos)
-#   - o plasare este o lista de patratele pe care stau figurile
-#
 # Ce apare din Python in acest fisier:
 #   p[0], p[1]     randul si coloana patratelului p
 #   L[0]           primul element din lista L
@@ -23,13 +14,6 @@
 #   "\n"           trecere la rand nou intr-un text
 
 N = 8
-
-
-# ============================================================
-# Cum ataca figurile
-# ============================================================
-# a si b sunt doua patratele. Functia intoarce True (adevarat)
-# daca figura de pe patratelul a ataca patratelul b.
 
 
 # Turnul: acelasi rand sau aceeasi coloana
