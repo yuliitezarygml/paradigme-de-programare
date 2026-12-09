@@ -71,7 +71,7 @@ def actiune_conectare():
 
 
 # ============================================================
-# a + b + d. Trimitem cererea si citim raspunsul (operatiile 1 - 3)
+# a + b + d. Trimitem cererea si citim raspunsul (operatiile 1 - 4)
 # ============================================================
 
 
@@ -108,6 +108,12 @@ def operatia_3():
     oras = ia_orasul()
     if oras != None:
         afiseaza_rezultatul(api.prognoza_pe_ore(oras))
+
+
+def operatia_4():
+    oras = ia_orasul()
+    if oras != None:
+        afiseaza_rezultatul(api.calitatea_aerului(oras))
 
 
 # ============================================================
@@ -177,6 +183,7 @@ camp_oras.pack(side="left")
 tk.Button(rand2, text="1. Vremea acum", command=operatia_1).pack(side="left")
 tk.Button(rand2, text="2. Prognoza 7 zile", command=operatia_2).pack(side="left")
 tk.Button(rand2, text="3. Prognoza pe ore", command=operatia_3).pack(side="left")
+tk.Button(rand2, text="4. Calitatea aerului", command=operatia_4).pack(side="left")
 
 # Rezultatul operatiei
 # Culorile le dam explicit, ca textul sa se vada si in tema intunecata (Dark Mode)

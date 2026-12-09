@@ -1,8 +1,9 @@
 # Lucrarea de laborator 2 - Paradigma procedurala
 # Procedurile care lucreaza cu API-ul extern de vreme Open-Meteo.
 #
-# Open-Meteo este un API public si gratuit pentru prognoza meteo.
+# Open-Meteo este un serviciu public si gratuit pentru prognoza meteo.
 # Nu cere cheie sau inregistrare. Documentatie: https://open-meteo.com/en/docs
+# Folosim trei API-uri ale lui: cautarea oraselor, vremea si calitatea aerului.
 #
 # Cum vorbim cu API-ul:
 #   1. ne conectam la servere               -> conecteaza()
@@ -34,15 +35,21 @@
 
 import http.client
 import json
+import os
+import ssl
 from urllib.parse import quote
 
-# Open-Meteo are doua servere de care avem nevoie:
+# Open-Meteo are trei API-uri, fiecare pe serverul lui:
 SERVERE = {
-    "orase": "geocoding-api.open-meteo.com",   # cautarea oraselor (coordonate)
-    "vreme": "api.open-meteo.com",             # vremea si prognoza
+    "orase": "geocoding-api.open-meteo.com",    # cautarea oraselor (coordonate)
+    "vreme": "api.open-meteo.com",              # vremea si prognoza
+    "aer": "air-quality-api.open-meteo.com",    # calitatea aerului
 }
 
-conexiuni = {}   # conexiunile deschise: {"orase": ..., "vreme": ...}
+# Fisierul cu certificatele sistemului macOS (vezi procedura conecteaza)
+CERTIFICATE_MAC = "/etc/ssl/cert.pem"
+
+conexiuni = {}   # conexiunile deschise: {"orase": ..., "vreme": ..., "aer": ...}
 jurnal = []      # aici scriem tot ce trimitem si primim
 
 
@@ -54,10 +61,17 @@ jurnal = []      # aici scriem tot ce trimitem si primim
 # Deschide cate o conexiune securizata (HTTPS) cu fiecare server.
 # Intoarce True daca ne-am conectat si False daca nu (de exemplu, nu este internet).
 # OSError = eroare de retea.
+#
+# Pentru HTTPS, Python verifica certificatul serverului. Python instalat de pe
+# python.org pe Mac nu are certificatele lui, de aceea le adaugam pe cele ale
+# sistemului macOS (daca fisierul exista). Fara ele conectarea esueaza.
 def conecteaza():
     try:
+        certificate = ssl.create_default_context()
+        if os.path.exists(CERTIFICATE_MAC):
+            certificate.load_verify_locations(CERTIFICATE_MAC)
         for nume in SERVERE:
-            conexiune = http.client.HTTPSConnection(SERVERE[nume], timeout=15)
+            conexiune = http.client.HTTPSConnection(SERVERE[nume], timeout=15, context=certificate)
             conexiune.connect()
             conexiuni[nume] = conexiune
             jurnal.append("Conectat la " + SERVERE[nume])
@@ -206,6 +220,41 @@ def prognoza_pe_ore(oras):
         text = text + ore["time"][i].replace("T", " ") + ":  " + str(ore["temperature_2m"][i]) + " °C"
         text = text + ",  șansă de precipitații " + str(ore["precipitation_probability"][i]) + " %\n"
     return text
+
+
+# Operatia 4: calitatea aerului in acest moment (al treilea API)
+# AQI = indicele european al calitatii aerului: cu cat e mai mic, cu atat aerul e mai curat.
+def calitatea_aerului(oras):
+    jurnal.append("Operația 4: calitatea aerului")
+    cale = "/v1/air-quality?" + coordonate(oras) + "&timezone=auto"
+    cale = cale + "&current=european_aqi,pm10,pm2_5"
+    date = cere("aer", cale)
+    if date == None:
+        return None
+    acum = date["current"]
+    indice = acum["european_aqi"]
+    text = "4. Calitatea aerului în " + nume_complet(oras) + "\n\n"
+    text = text + "Ora:              " + acum["time"].replace("T", " ") + "\n"
+    text = text + "Indicele AQI:     " + str(indice) + " - " + apreciaza_aerul(indice) + "\n"
+    text = text + "Particule PM10:   " + str(acum["pm10"]) + " μg/m³\n"
+    text = text + "Particule PM2.5:  " + str(acum["pm2_5"]) + " μg/m³\n"
+    return text
+
+
+# Spune in cuvinte cat de bun este aerul, dupa indicele AQI
+#    apreciaza_aerul(35) -> "bun"
+def apreciaza_aerul(indice):
+    if indice == None:
+        return "necunoscut"
+    if indice <= 20:
+        return "foarte bun"
+    if indice <= 40:
+        return "bun"
+    if indice <= 60:
+        return "mediu"
+    if indice <= 80:
+        return "slab"
+    return "foarte slab"
 
 
 # ============================================================
